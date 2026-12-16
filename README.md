@@ -2,8 +2,8 @@
 
 Menú digital para un restaurante cuya carta **cambia todos los días**. El dueño mantiene su catálogo de platos una sola vez y cada mañana solo prende o apaga lo que hay hoy desde el celular. Los clientes escanean un QR, ven el menú del día y envían su pedido por WhatsApp.
 
-- **Menú público:** https://el-richy.github.io/Menu-modificable-V1/
-- **Panel de administración:** https://el-richy.github.io/Menu-modificable-V1/admin/
+- **Menú público:** https://el-richy.github.io/menu-modificable/
+- **Panel de administración:** https://el-richy.github.io/menu-modificable/admin/
 
 ## Cómo funciona
 
@@ -52,7 +52,7 @@ Migraciones en [`supabase/migrations/`](supabase/migrations/):
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/Menu-modificable-V1/
+npm run dev        # http://localhost:5173/menu-modificable/
 npm test           # pruebas del carrito y del mensaje de WhatsApp
 npm run build
 ```
