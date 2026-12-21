@@ -62,3 +62,23 @@ La URL y la llave **publicable** de Supabase están en `src/lib/supabase.ts` (se
 ## Despliegue
 
 Cada push a `main` ejecuta `.github/workflows/deploy.yml`: instala, corre las pruebas, compila y publica `dist/` en GitHub Pages. Si cambias el nombre del repo, ajusta `base` en `vite.config.ts` (o define `VITE_BASE`).
+
+## Estado y pendiente (revisado el 21 dic 2026)
+
+Construido y desplegado: el menú público y `/admin/` responden (200) en GitHub Pages, `npm test` pasa (11 pruebas del carrito y del mensaje de WhatsApp) y `npm run build` compila. El esquema tiene RLS en las cuatro tablas y en el bucket de imágenes, y no hay llaves secretas en el repo ni en su historial.
+
+**Pero todavía no está en uso real.** Lo que lee la base pública hoy:
+- Ya se reclamó la cuenta de administrador (`admin_claimed = true`).
+- El nombre sigue siendo «Mi Restaurante» y el número de WhatsApp está vacío, así que el botón «Enviar pedido por WhatsApp» no tiene a dónde enviar.
+- Solo hay 6 platos, todos de ejemplo (`is_example`).
+
+Pendiente, en este orden (lo hace el dueño o Sebas en `/admin/`, no es código):
+1. En **Ajustes**: nombre, WhatsApp, horario y aviso; tocar «Probar WhatsApp».
+2. En **Platos**: «Borrar ejemplos» y cargar la carta real con fotos.
+3. En **QR**: descargar el QR e imprimirlo.
+4. En Supabase → *Authentication → Sign In / Providers → Email*: desactivar «Allow new users to sign up» (no se puede comprobar desde aquí).
+
+Para Sebas, sobre la llave de Supabase: la que está en `src/lib/supabase.ts` es la **publishable**, pública por diseño y protegida por RLS; no hace falta rotarla por estar en el repo. Si decides rotarla de todos modos: en Supabase → *Project Settings → API Keys*, crea una publishable nueva, cámbiala en `src/lib/supabase.ts` (o define `VITE_SUPABASE_KEY` en el workflow), haz push para que se vuelva a desplegar, comprueba el menú y el admin, y solo entonces revoca la vieja. La `service_role`/secret nunca debe entrar al repo.
+
+Menores: solo hay pruebas del carrito (no del panel de admin); el paquete `icons` pesa 656 kB (205 kB comprimido).
+
