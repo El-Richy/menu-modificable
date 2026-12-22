@@ -63,22 +63,24 @@ La URL y la llave **publicable** de Supabase están en `src/lib/supabase.ts` (se
 
 Cada push a `main` ejecuta `.github/workflows/deploy.yml`: instala, corre las pruebas, compila y publica `dist/` en GitHub Pages. Si cambias el nombre del repo, ajusta `base` en `vite.config.ts` (o define `VITE_BASE`).
 
-## Estado y pendiente (revisado el 21 dic 2026)
+## Estado (revisado el 21 dic 2026)
+
+**Es un repositorio de prueba y se deja así.** No hay restaurante real detrás: el menú sirve para probar el diseño, el panel de administración y el flujo de pedido por WhatsApp con datos de ejemplo.
 
 Construido y desplegado: el menú público y `/admin/` responden (200) en GitHub Pages, `npm test` pasa (11 pruebas del carrito y del mensaje de WhatsApp) y `npm run build` compila. El esquema tiene RLS en las cuatro tablas y en el bucket de imágenes, y no hay llaves secretas en el repo ni en su historial.
 
-**Pero todavía no está en uso real.** Lo que lee la base pública hoy:
-- Ya se reclamó la cuenta de administrador (`admin_claimed = true`).
-- El nombre sigue siendo «Mi Restaurante» y el número de WhatsApp está vacío, así que el botón «Enviar pedido por WhatsApp» no tiene a dónde enviar.
-- Solo hay 6 platos, todos de ejemplo (`is_example`).
+Datos de ejemplo: la migración `20261210000100_example_data.sql` carga 3 categorías y 7 platos. Se añadió `20261221000000_more_example_data.sql` (4 categorías y 12 platos más, varios sin disponibilidad y uno «especial») para ver el menú con muchos platos. **Esa migración no está aplicada en la base de Supabase**: hay que pegarla una sola vez en *SQL Editor* del proyecto (corrida dos veces duplica las categorías). Todo lo de ejemplo se borra con la línea que trae cada archivo.
 
-Pendiente, en este orden (lo hace el dueño o Sebas en `/admin/`, no es código):
+Lo que lee la base pública hoy: cuenta de administrador ya reclamada, nombre «Mi Restaurante», WhatsApp vacío y 6 platos disponibles, todos de ejemplo. Para probar el envío del pedido hay que poner un número en *Ajustes*.
+
+## Si algún día se usa de verdad
+
 1. En **Ajustes**: nombre, WhatsApp, horario y aviso; tocar «Probar WhatsApp».
-2. En **Platos**: «Borrar ejemplos» y cargar la carta real con fotos.
-3. En **QR**: descargar el QR e imprimirlo.
-4. En Supabase → *Authentication → Sign In / Providers → Email*: desactivar «Allow new users to sign up» (no se puede comprobar desde aquí).
+2. En **Platos**: «Borrar ejemplos» y cargar la carta real con fotos; en **QR**, imprimir el código.
+3. En Supabase → *Authentication → Sign In / Providers → Email*: desactivar «Allow new users to sign up».
 
-Para Sebas, sobre la llave de Supabase: la que está en `src/lib/supabase.ts` es la **publishable**, pública por diseño y protegida por RLS; no hace falta rotarla por estar en el repo. Si decides rotarla de todos modos: en Supabase → *Project Settings → API Keys*, crea una publishable nueva, cámbiala en `src/lib/supabase.ts` (o define `VITE_SUPABASE_KEY` en el workflow), haz push para que se vuelva a desplegar, comprueba el menú y el admin, y solo entonces revoca la vieja. La `service_role`/secret nunca debe entrar al repo.
+Sobre la llave de Supabase: la de `src/lib/supabase.ts` es la **publishable**, pública por diseño y protegida por RLS; no hace falta rotarla por estar en el repo. Si Sebas decide rotarla: en Supabase → *Project Settings → API Keys*, crear una publishable nueva, cambiarla en `src/lib/supabase.ts` (o definir `VITE_SUPABASE_KEY` en el workflow), hacer push para que se redespliegue, comprobar menú y admin, y solo entonces revocar la vieja. La `service_role`/secret nunca debe entrar al repo.
 
-Menores: solo hay pruebas del carrito (no del panel de admin); el paquete `icons` pesa 656 kB (205 kB comprimido).
+## Pendiente (menor)
 
+Solo hay pruebas del carrito, no del panel de admin; y el paquete `icons` pesa 656 kB (205 kB comprimido).
