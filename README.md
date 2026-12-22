@@ -69,9 +69,9 @@ Cada push a `main` ejecuta `.github/workflows/deploy.yml`: instala, corre las pr
 
 Construido y desplegado: el menú público y `/admin/` responden (200) en GitHub Pages, `npm test` pasa (11 pruebas del carrito y del mensaje de WhatsApp) y `npm run build` compila. El esquema tiene RLS en las cuatro tablas y en el bucket de imágenes, y no hay llaves secretas en el repo ni en su historial.
 
-Datos de ejemplo: la migración `20261210000100_example_data.sql` carga 3 categorías y 7 platos. Se añadió `20261221000000_more_example_data.sql` (4 categorías y 12 platos más, varios sin disponibilidad y uno «especial») para ver el menú con muchos platos. **Esa migración no está aplicada en la base de Supabase**: hay que pegarla una sola vez en *SQL Editor* del proyecto (corrida dos veces duplica las categorías). Todo lo de ejemplo se borra con la línea que trae cada archivo.
+Datos de ejemplo: la migración `20261210000100_example_data.sql` carga 3 categorías y 7 platos, y `20261221000000_more_example_data.sql` suma 4 categorías y 12 platos más (varios sin disponibilidad y uno «especial») para ver el menú con muchos platos. **Ambas ya están aplicadas en Supabase (la segunda, el 21 dic 2026): no hay que volver a correrlas**, porque duplicarían las categorías. Todo lo de ejemplo se borra con la línea que trae cada archivo.
 
-Lo que lee la base pública hoy: cuenta de administrador ya reclamada, nombre «Mi Restaurante», WhatsApp vacío y 6 platos disponibles, todos de ejemplo. Para probar el envío del pedido hay que poner un número en *Ajustes*.
+Lo que lee la base pública hoy: 7 categorías y 15 platos disponibles, todos de ejemplo; cuenta de administrador ya reclamada, nombre «Mi Restaurante» y WhatsApp vacío. Para probar el envío del pedido hay que poner un número en *Ajustes*.
 
 ## Si algún día se usa de verdad
 
