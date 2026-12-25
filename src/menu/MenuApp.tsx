@@ -8,6 +8,7 @@ import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { BagIcon, ClockIcon } from '@/ui/icons'
 import { DishCard } from './DishCard'
 import { CartSheet } from './CartSheet'
+import { flyToOrder } from './flyToOrder'
 
 const CART_KEY = 'menu-carrito'
 const supabase = publicClient()
@@ -75,9 +76,13 @@ export function MenuApp() {
   const count = cartCount(lines)
   const total = cartTotal(lines)
 
-  const change = (id: number, delta: number) => {
+  const change = (id: number, delta: number, photo?: HTMLElement | null) => {
     setCart((c) => setQty(c, id, nextQty(c[id] ?? 0, delta)))
-    if (delta > 0) setBump((b) => b + 1)
+    if (delta <= 0) return
+    const land = () => setBump((b) => b + 1)
+    // Desde la carta, la bolsa responde cuando el plato aterriza. Un cuadro después: la barra ya está pintada.
+    if (photo && nextQty(cart[id] ?? 0, delta) > (cart[id] ?? 0)) requestAnimationFrame(() => flyToOrder(photo, land))
+    else land()
   }
 
   // Resalta la categoría visible en la barra de categorías.
@@ -169,7 +174,7 @@ export function MenuApp() {
             <ul className="dish-grid" role="list">
               {section.dishes.map((dish, i) => (
                 <li key={dish.id} className="card-in" style={{ animationDelay: `${Math.min(i, 10) * 55 + si * 40}ms` }}>
-                  <DishCard dish={dish} qty={cart[dish.id] ?? 0} onChange={(d) => change(dish.id, d)} />
+                  <DishCard dish={dish} qty={cart[dish.id] ?? 0} onChange={(d, photo) => change(dish.id, d, photo)} />
                 </li>
               ))}
             </ul>

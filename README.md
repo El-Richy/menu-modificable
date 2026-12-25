@@ -35,8 +35,8 @@ El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 
 - [Vite](https://vite.dev) + React 19 + TypeScript + Tailwind CSS v4.
 - [Supabase](https://supabase.com): base de datos Postgres con RLS, autenticación, Realtime y Storage (bucket `menu-images` para fotos y logo).
-- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: `GlassCard` (tarjetas de platos, QR), `GlassButton` (barra del carrito, WhatsApp, acciones), `GlassTabs` (comer aquí / recoger y pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes y la hoja del carrito usan vidrio en CSS (`backdrop-filter`), como recomienda el kit.
-- Animaciones: entrada escalonada de tarjetas, rebote al agregar, total animado, hoja del carrito deslizante y fondo de gradientes que se mueve lento. Todo respeta `prefers-reduced-motion`.
+- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: `GlassCard` (QR y aviso de menú vacío), `GlassButton` (barra del carrito, WhatsApp, acciones), `GlassTabs` (comer aquí / recoger y pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes y la hoja del carrito usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. Las tarjetas de platos usan solo transparencia CSS: el vidrio líquido las redibujaba en cada cuadro del desplazamiento.
+- Animaciones: entrada escalonada de tarjetas, el plato que salta de su foto al pedido al agregarlo, rebote de la bolsa al recibirlo, total animado, hoja del carrito deslizante y fondo de gradientes que se mueve lento. Todo respeta `prefers-reduced-motion`.
 - `qrcode` para generar el QR en el navegador.
 
 ## Base de datos

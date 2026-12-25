@@ -115,6 +115,11 @@ body { margin: 0; min-height: 100dvh; color: var(--ink); font-family: var(--font
 .cart-bar-badge { position: relative; display: inline-flex; }
 .cart-bar-count { position: absolute; right: -9px; top: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: white; color: var(--accent); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 
+/* El platico que salta de la foto al pedido (flyToOrder.ts). Por encima de la barra, debajo de la hoja. */
+.fly-dish { position: fixed; left: 0; top: 0; z-index: 35; display: grid; place-items: center; overflow: hidden; border-radius: 999px; border: 3px solid white; pointer-events: none; will-change: transform;
+  font-family: var(--font-display); font-size: 44px; color: white; background: linear-gradient(135deg, #ffd7b8, #ff8f6b); box-shadow: 0 16px 30px -10px rgb(60 30 10 / 0.5); }
+.fly-dish img { width: 100%; height: 100%; object-fit: cover; }
+
 .sheet-root { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 .sheet-root.is-open { pointer-events: auto; }
 .sheet-scrim { position: absolute; inset: 0; background: rgb(28 25 23 / 0.28); opacity: 0; transition: opacity .35s var(--ease-out); }
