@@ -9,6 +9,9 @@ import { BagIcon, ClockIcon } from '@/ui/icons'
 import { DishCard } from './DishCard'
 import { CartSheet } from './CartSheet'
 import { flyToOrder } from './flyToOrder'
+import { Portada, type PortadaHandle } from '@/portada/Portada'
+import { PORTADA } from '@/portada/config'
+import { platosDeHoy } from '@/portada/hoy'
 
 const CART_KEY = 'menu-carrito'
 const supabase = publicClient()
@@ -75,10 +78,13 @@ export function MenuApp() {
   const lines = useMemo(() => cartLines(cart, dishes), [cart, dishes])
   const count = cartCount(lines)
   const total = cartTotal(lines)
+  const hoy = useMemo(() => platosDeHoy(sections, PORTADA.dibujos), [sections])
+  const portada = useRef<PortadaHandle>(null)
 
   const change = (id: number, delta: number, photo?: HTMLElement | null) => {
     setCart((c) => setQty(c, id, nextQty(c[id] ?? 0, delta)))
     if (delta <= 0) return
+    portada.current?.reaccionar(dishes.some((d) => d.id === id && d.is_special))
     const land = () => setBump((b) => b + 1)
     // Desde la carta, la bolsa responde cuando el plato aterriza. Un cuadro después: la barra ya está pintada.
     if (photo && nextQty(cart[id] ?? 0, delta) > (cart[id] ?? 0)) requestAnimationFrame(() => flyToOrder(photo, land))
@@ -107,31 +113,30 @@ export function MenuApp() {
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 92, behavior: reduce ? 'auto' : 'smooth' })
   }
 
-  const todayRaw = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' }).format(new Date())
-  const today = todayRaw.charAt(0).toUpperCase() + todayRaw.slice(1)
+  const today = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' }).format(new Date())
 
   return (
     <>
       <Backdrop />
       <a href="#menu" className="skip-link">Saltar al menú</a>
-      <header className="mx-auto max-w-6xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12">
-        <div className="hero fade-up">
-          {settings?.logo_url ? (
-            <img src={settings.logo_url} alt="" className="hero-logo" width={72} height={72} />
-          ) : (
-            <span className="hero-logo hero-logo--empty" aria-hidden>{name.slice(0, 1)}</span>
-          )}
-          <div className="min-w-0">
-            <p className="eyebrow">Menú de hoy · {today}</p>
-            <h1 className="hero-title">{name}</h1>
-            {settings?.tagline ? <p className="hero-tagline">{settings.tagline}</p> : null}
-            {settings?.opening_hours ? (
-              <p className="hero-hours"><ClockIcon /> {settings.opening_hours}</p>
-            ) : null}
-          </div>
+      <Portada
+        ref={portada}
+        nombre={settings ? name : ''}
+        lema={settings?.tagline}
+        logo={settings?.logo_url}
+        fecha={today}
+        platos={hoy}
+        onAgregar={(id, foto) => change(id, 1, foto)}
+      />
+      {settings && (settings.tagline || settings.opening_hours || settings.notes) ? (
+        <div className="bajo-portada mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+          {settings.tagline ? <p className="hero-tagline">{settings.tagline}</p> : null}
+          {settings.opening_hours ? (
+            <p className="hero-hours"><ClockIcon /> {settings.opening_hours}</p>
+          ) : null}
+          {settings.notes ? <p className="notes">{settings.notes}</p> : null}
         </div>
-        {settings?.notes ? <p className="notes fade-up" style={{ animationDelay: '80ms' }}>{settings.notes}</p> : null}
-      </header>
+      ) : null}
 
       {sections.length > 1 ? (
         <nav className="cat-bar" aria-label="Categorías">

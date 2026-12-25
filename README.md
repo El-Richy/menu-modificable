@@ -21,6 +21,12 @@ Menú digital para un restaurante cuya carta **cambia todos los días**. El due�
 
 El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 
+## La portada
+
+El menú abre con un personaje en la barra del local que presenta los platos de hoy: primero los marcados como **especial del día** y, si faltan, el primero con imagen de cada categoría (hasta cuatro). Se cambia de plato con las flechas o deslizando.
+
+El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de diseño de cada negocio está en [`src/portada/config.ts`](src/portada/config.ts): color, letra, fondo (cocina, parrilla, cafetería o casa), personaje (cuchara, hamburguesa, taza o arepa), frases y **platos dibujados**. Un plato que no esté en `dibujos` sale con su foto servida en un plato; para usar solo fotos, deja `dibujos: {}`.
+
 ## Primera configuración (una sola vez)
 
 1. Entra a `/admin/` y toca **«¿Primera vez? Crea la cuenta del dueño»** (solo aparece mientras no haya administrador). Usa tu correo y una contraseña de 8+ caracteres.
@@ -36,6 +42,7 @@ El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 - [Vite](https://vite.dev) + React 19 + TypeScript + Tailwind CSS v4.
 - [Supabase](https://supabase.com): base de datos Postgres con RLS, autenticación, Realtime y Storage (bucket `menu-images` para fotos y logo).
 - [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: `GlassCard` (QR y aviso de menú vacío), `GlassButton` (barra del carrito, WhatsApp, acciones), `GlassTabs` (comer aquí / recoger y pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes y la hoja del carrito usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. Las tarjetas de platos usan solo transparencia CSS: el vidrio líquido las redibujaba en cada cuadro del desplazamiento.
+- Portada en `src/portada/`: SVG y CSS, sin librerías. Se anima solo mientras está en pantalla.
 - Animaciones: entrada escalonada de tarjetas, el plato que salta de su foto al pedido al agregarlo, rebote de la bolsa al recibirlo, total animado, hoja del carrito deslizante y fondo de gradientes que se mueve lento. Todo respeta `prefers-reduced-motion`.
 - `qrcode` para generar el QR en el navegador.
 
@@ -53,7 +60,7 @@ Migraciones en [`supabase/migrations/`](supabase/migrations/):
 ```bash
 npm install
 npm run dev        # http://localhost:5173/menu-modificable/
-npm test           # pruebas del carrito y del mensaje de WhatsApp
+npm test           # pruebas del carrito, el mensaje de WhatsApp y los platos de la portada
 npm run build
 ```
 

@@ -1,5 +1,9 @@
 # Avisos de terceros
 
+## Letras de la portada
+
+`src/portada/fuentes/` trae Gabarito, Space Grotesk y Young Serif (subconjuntos en woff2), distribuidas bajo la [SIL Open Font License 1.1](https://openfontlicense.org).
+
 ## Liquid Glass UI
 
 Los archivos de `src/components/liquid-glass/` vienen de [Liquid Glass UI](https://liquidglass.onemorethink.dev) ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)), instalados con su comando oficial (`npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json`) y sin modificar. Se distribuyen bajo esta licencia:

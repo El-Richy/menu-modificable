@@ -1,0 +1,95 @@
+/* La portada: el personaje presenta los platos de hoy en la barra del local. Los colores (--fondo,
+   --acento…) los pone Portada.tsx según el negocio. */
+@font-face { font-family: Gabarito; src: url(./fuentes/gabarito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(./fuentes/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Young Serif'; src: url(./fuentes/young-serif.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+.portada { --rebote: cubic-bezier(.3, 1.5, .5, 1); position: relative; display: flex; flex-direction: column; height: clamp(470px, calc(100svh - 72px), 820px);
+  overflow: hidden; isolation: isolate; padding: 18px 20px 44px; color: #fff; background: var(--fondo); border-radius: 0 0 26px 26px; }
+.portada [hidden] { display: none; }
+.portada button { touch-action: manipulation; cursor: pointer; }
+.portada button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; box-shadow: 0 0 0 2px #0009; }
+.portada h1, .portada h2 { font-family: var(--letra), var(--font-display); font-weight: var(--peso); line-height: 1; text-wrap: balance; }
+
+/* El local */
+.portada .local { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.portada .local > * { position: absolute; }
+.portada .pared { inset: -10% 0 0; background: radial-gradient(120% 80% at 70% 30%, #ffffff1f, #fff0 60%), linear-gradient(#0000 55%, #0003); will-change: transform; }
+.portada .muro { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portada .riel { right: 0; height: 0; will-change: transform; }
+.portada .riel i { position: absolute; left: 0; right: 0; top: -3px; height: 6px; border-radius: 3px; background: var(--t3); border-top: 1.5px solid var(--t0); border-bottom: 1.5px solid var(--t0); }
+.portada .pieza { position: absolute; will-change: transform; }
+.portada .pieza svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.portada .lampara { top: -60px; padding-top: 60px; box-sizing: content-box; will-change: transform; }
+.portada .lampara b { position: absolute; left: 50%; top: 0; width: 4px; height: 100%; margin-left: -2px; background: #2b2019; }
+.portada .lampara svg { position: absolute; left: 0; bottom: 0; width: 100%; display: block; }
+.portada .cono { background: radial-gradient(closest-side, #fff3c470, #fff3c42e 48%, #fff3c400); border-radius: 50%; will-change: transform; }
+.portada .meson { left: 0; right: 0; bottom: 0; height: calc(var(--suelo, 150px) + 12px); }
+.portada .canto { position: absolute; inset: 0 0 auto; height: 32px; background: linear-gradient(var(--canto0), var(--canto1) 21px, var(--canto2) 21px); }
+.portada .frente { position: absolute; inset: 32px 0 0; background-color: var(--hondo);
+  background-image: linear-gradient(#0005, #0000 16px), repeating-linear-gradient(90deg, #0003 0, #0003 2px, #ffffff14 2px, #ffffff14 4px, #0000 4px, #0000 46px); }
+.portada[data-frente=damero] .frente::before { content: ""; position: absolute; inset: 0 0 auto; height: 20px;
+  background: linear-gradient(#0003, #0000 9px), repeating-linear-gradient(90deg, #fdfdfb 0, #fdfdfb 10px, #26221f 10px, #26221f 20px) 0 0/100% 10px no-repeat, repeating-linear-gradient(90deg, #26221f 0, #26221f 10px, #fdfdfb 10px, #fdfdfb 20px) 0 10px/100% 10px no-repeat; }
+.portada[data-frente=mantel] .frente::before { content: ""; position: absolute; inset: 0 0 auto; height: 24px; border-bottom: 2px solid var(--prenda-filo);
+  background: linear-gradient(#0003, #0000 9px), repeating-linear-gradient(90deg, var(--cuadro) 0, var(--cuadro) 8px, #0000 8px, #0000 16px), repeating-linear-gradient(var(--cuadro) 0, var(--cuadro) 8px, #0000 8px, #0000 16px), #fffdf7; }
+
+/* Nombre */
+.portada .logo { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; margin-bottom: 8px; }
+.portada .hoy { font-size: 14px; font-weight: 600; opacity: .92; }
+.portada h1 { font-size: clamp(40px, min(13.2vw, 8.4svh), 64px); letter-spacing: -.025em; margin-top: 6px; max-width: 9.5em; min-height: 1em; }
+.portada .lema { display: none; }
+
+/* Escena */
+.portada .escena { position: relative; flex: 1 1 0; min-height: 0; margin: 0 -20px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.portada .escena:active { cursor: grabbing; }
+.portada .actor { position: absolute; left: 0; bottom: 0; z-index: 2; overflow: visible; pointer-events: none; }
+.portada .toca { position: absolute; left: 0; bottom: 0; z-index: 3; border-radius: 40% 40% 20px 20px; }
+.portada .campana { position: absolute; z-index: 1; overflow: visible; transform-origin: 50% 92%; pointer-events: none; }
+.portada .ondas path { opacity: 0; }
+.portada .lanzado { position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none; will-change: transform; }
+.portada .lanzado > * { position: absolute; inset: 0; border-radius: 50%; }
+.portada .cara img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px #0005); }
+.portada .reves, .portada .servido .cara { background: radial-gradient(circle at 36% 26%, #fff, #f3f1ec 62%, #d9d5cd);
+  box-shadow: inset 0 0 0 calc(var(--r) * .045) #1c4aa0, inset 0 0 0 calc(var(--r) * .2) #ffffffd0, inset 0 0 calc(var(--r) * .1) calc(var(--r) * .2) #0002, 0 10px 24px #0004; }
+/* Una foto del negocio se sirve dentro del plato. */
+.portada .servido .cara img { inset: 9%; width: 82%; height: 82%; object-fit: cover; border-radius: 50%; filter: none; }
+.portada .cara .dish-media-empty { font-size: calc(var(--r) * .9); color: var(--fondo); text-shadow: none; }
+.portada .reves { visibility: hidden; }
+.portada .reves::after { content: ""; position: absolute; inset: 27%; border-radius: 50%; border: calc(var(--r) * .05) solid #d8d4cb; }
+.portada .volteado .cara { visibility: hidden; }
+.portada .volteado .reves { visibility: visible; }
+.portada .globo { position: absolute; z-index: 5; width: max-content; margin: 0; padding: 10px 14px; border-radius: 18px; background: #fff; color: #1b1511; font-weight: 700; font-size: 15px; line-height: 1.25;
+  text-wrap: balance; pointer-events: none; transform-origin: 0 100%; transition: transform .38s var(--rebote), opacity .16s; }
+.portada .globo::after { content: ""; position: absolute; left: -7px; bottom: 4px; width: 20px; height: 16px; background: #fff; clip-path: polygon(100% 0, 0 100%, 80% 100%); }
+.portada .globo.calla { transform: scale(.2) rotate(-8deg); opacity: 0; }
+
+/* El plato que presenta */
+.portada .ficha { display: flex; align-items: center; gap: 14px; margin-top: 18px; position: relative; }
+.portada[data-frente=damero] .ficha, .portada[data-frente=mantel] .ficha { margin-top: 36px; }
+.portada .dato { flex: 1; min-width: 0; animation: portada-entra .42s both; }
+@keyframes portada-entra { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 26px)); } }
+.portada .ficha h2 { font-size: clamp(20px, 6.2vw, 24px); letter-spacing: -.012em; }
+.portada .precio { display: block; margin-top: 5px; font-weight: 700; font-size: 17px; }
+.portada .precio small { font-weight: 500; font-size: 14px; opacity: .85; }
+.portada .agregar { flex: none; height: 50px; padding: 0 22px; border-radius: 999px; background: var(--acento); color: var(--sobre-acento); font-weight: 700; white-space: nowrap; transition: transform .3s var(--rebote); }
+.portada .agregar:active { transform: scale(.9); }
+.portada .flechas { position: absolute; z-index: 6; right: 6px; bottom: calc(var(--suelo, 150px) + 14px); display: flex; gap: 4px; }
+.portada .flechas button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: transform .3s var(--rebote), background .2s; }
+.portada .flechas button:active { transform: scale(.85); background: #fff3; }
+.portada .flechas svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-height: 600px) and (max-width: 899px) { .portada { height: 470px; } .portada h1 { font-size: 36px; } }
+@media (min-width: 900px) {
+  .portada { height: clamp(560px, calc(100svh - 72px), 860px); justify-content: flex-end; padding: 0 max(40px, calc(50vw - 600px)) 122px; }
+  .portada .marca, .portada .ficha { width: 46%; }
+  .portada .marca { padding-bottom: 26px; }
+  .portada h1 { font-size: clamp(64px, 7.4vw, 112px); margin: 12px 0 18px; }
+  .portada .lema { display: block; font-size: 18px; max-width: 34ch; }
+  .portada .escena { position: absolute; left: 47%; right: max(20px, calc(50vw - 620px)); top: 16px; bottom: 64px; margin: 0; }
+  .portada .ficha, .portada[data-frente] .ficha { margin-top: 0; min-height: 90px; gap: 28px; }
+  .portada .ficha h2 { font-size: 34px; }
+  .portada .dato { flex: 0 1 auto; }
+  .portada .flechas { right: max(20px, calc(50vw - 620px)); bottom: calc(var(--suelo, 150px) + 26px); }
+  .portada .globo { font-size: 18px; padding: 13px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .portada .dato { animation: none; } .portada .globo { transition: none; } }
