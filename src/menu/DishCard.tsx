@@ -1,11 +1,10 @@
-import { GlassCard } from '@/components/liquid-glass'
 import { formatMoney } from '@/lib/order'
 import type { Dish } from '@/lib/types'
 import { MinusIcon, PlusIcon, SparkIcon } from '@/ui/icons'
 
 export function DishCard({ dish, qty, onChange }: { dish: Dish; qty: number; onChange: (delta: number) => void }) {
   return (
-    <GlassCard className="dish-card" tint={0.72} blur={10}>
+    <div className="dish-card">
       <div className={`dish-media ${dish.image_url ? '' : 'dish-media--empty'}`}>
         {dish.image_url ? (
           <img src={dish.image_url} alt="" loading="lazy" decoding="async" />
@@ -38,6 +37,6 @@ export function DishCard({ dish, qty, onChange }: { dish: Dish; qty: number; onC
           )}
         </div>
       </div>
-    </GlassCard>
+    </div>
   )
 }

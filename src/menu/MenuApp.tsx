@@ -208,9 +208,7 @@ export function MenuApp() {
       />
 
       <footer className="pb-28 text-center text-xs text-neutral-600">
-        <GlassCard className="mx-auto inline-block rounded-full px-4 py-2" blur={6}>
-          {name} · Haz tu pedido por WhatsApp
-        </GlassCard>
+        <p className="foot-pill">{name} · Haz tu pedido por WhatsApp</p>
       </footer>
     </>
   )

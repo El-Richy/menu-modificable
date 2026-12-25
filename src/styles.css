@@ -74,7 +74,12 @@ body { margin: 0; min-height: 100dvh; color: var(--ink); font-family: var(--font
 /* ---------- Grilla de platos ---------- */
 .dish-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); list-style: none; padding: 0; margin: 0; }
 .dish-grid > li { display: flex; }
-.dish-card { display: flex; flex-direction: column; width: 100%; padding: 10px; border-radius: 28px !important; }
+.dish-card { position: relative; display: flex; flex-direction: column; width: 100%; padding: 11px; border-radius: 28px; }
+/* Transparencia CSS normal, sin backdrop-filter: el fondo son degradados suaves, así que esmerilarlo no se nota
+   y sí cuesta en cada cuadro del desplazamiento. */
+.dish-card, .foot-pill { color: #171717; background: rgb(255 255 255 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08); }
+.foot-pill { display: inline-block; padding: 9px 17px; border-radius: 999px; }
 .dish-media { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #ffd7b8, #ffb38a 50%, #ff8f6b); }
 .dish-media--empty { aspect-ratio: 16 / 6; }
 .dish-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
@@ -180,4 +185,5 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 @media (prefers-reduced-transparency: reduce) {
   .glass-panel, .cat-chip { background: rgb(255 255 255 / 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dish-card, .foot-pill { background: rgb(255 255 255 / 0.95); }
 }
