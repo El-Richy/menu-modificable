@@ -25,7 +25,11 @@ El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 
 El menú abre con un personaje en la barra del local que presenta los platos de hoy: primero los marcados como **especial del día** y, si faltan, el primero con imagen de cada categoría (hasta cuatro). Se cambia de plato con las flechas o deslizando. Al tocar el **timbre** del mesón, suena (sintetizado en el navegador, sin archivo de audio). En un iPhone con el interruptor de silencio puesto puede no sonar.
 
-El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de diseño de cada negocio está en [`src/portada/config.ts`](src/portada/config.ts): color, letra, fondo (cocina, parrilla, cafetería o casa), personaje (cuchara, hamburguesa, taza o arepa), frases y **platos dibujados**. Un plato que no esté en `dibujos` sale con su foto servida en un plato; para usar solo fotos, deja `dibujos: {}`.
+El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de diseño de cada negocio está en [`src/portada/config.ts`](src/portada/config.ts): color, letra, fondo (cocina, parrilla, cafetería o casa), personaje (cuchara, hamburguesa, taza o arepa), frases y **platos dibujados**. Un plato que no esté en `dibujos` sale con su foto servida en un plato; para usar solo fotos, deja `dibujos: {}`. Los que van en `quietos` (vasos altos) no ruedan.
+
+## La carta
+
+La hoja del menú sube sobre la portada y usa su mismo color, letra y azulejo (`src/portada/colores.ts` los toma de `config.ts`; los estilos están en `src/menu/carta.css`). Cada categoría abre con un **plato grande** en una tarjeta de azulejo: el especial del día con imagen; si no hay, el primero dibujado y, si no, el primero con foto. El resto va en filas, servido en plato. Los dibujos entran rodando al bajar (solo CSS; donde el navegador no lo soporta, salen quietos). Con algo en el pedido, el personaje se asoma sobre la barra y comenta.
 
 ## Primera configuración (una sola vez)
 
@@ -41,9 +45,9 @@ El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de dis
 
 - [Vite](https://vite.dev) + React 19 + TypeScript + Tailwind CSS v4.
 - [Supabase](https://supabase.com): base de datos Postgres con RLS, autenticación, Realtime y Storage (bucket `menu-images` para fotos y logo).
-- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: `GlassCard` (QR y aviso de menú vacío), `GlassButton` (barra del carrito, WhatsApp, acciones), `GlassTabs` (comer aquí / recoger y pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes y la hoja del carrito usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. Las tarjetas de platos usan solo transparencia CSS: el vidrio líquido las redibujaba en cada cuadro del desplazamiento.
+- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: solo en el panel de administración. `GlassCard` (QR), `GlassButton` (acciones), `GlassTabs` (pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. El menú público no lo carga: redibujaba las tarjetas en cada cuadro del desplazamiento.
 - Portada en `src/portada/`: SVG y CSS, sin librerías. Se anima solo mientras está en pantalla.
-- Animaciones: entrada escalonada de tarjetas, el plato que salta de su foto al pedido al agregarlo, rebote de la bolsa al recibirlo, total animado, hoja del carrito deslizante y fondo de gradientes que se mueve lento. Todo respeta `prefers-reduced-motion`.
+- Animaciones: platos que entran rodando, el plato que salta de su foto al pedido al agregarlo, total animado y hoja del pedido deslizante. Todo respeta `prefers-reduced-motion`.
 - `qrcode` para generar el QR en el navegador.
 
 ## Base de datos
@@ -90,4 +94,4 @@ Sobre la llave de Supabase: la de `src/lib/supabase.ts` es la **publishable**, p
 
 ## Pendiente (menor)
 
-Solo hay pruebas del carrito, no del panel de admin; y el paquete `icons` pesa 656 kB (205 kB comprimido).
+Solo hay pruebas del carrito, no del panel de admin; y el paquete compartido `icons` pesa 444 kB (127 kB comprimido).

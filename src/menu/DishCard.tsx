@@ -1,48 +1,53 @@
 import { useRef } from 'react'
 import { formatMoney } from '@/lib/order'
 import type { Dish } from '@/lib/types'
-import { MinusIcon, PlusIcon, SparkIcon } from '@/ui/icons'
+import { MinusIcon, PlusIcon } from '@/ui/icons'
 
-type Props = { dish: Dish; qty: number; onChange: (delta: number, photo?: HTMLElement | null) => void }
+type Props = {
+  dish: Dish
+  /** El dibujo del negocio o la foto. */
+  src: string | null
+  dibujo: boolean
+  /** Los platos llegan rodando; un vaso, no. */
+  rueda: boolean
+  /** El que abre la categoría: en grande, en una tarjeta del color del negocio. */
+  grande?: boolean
+  qty: number
+  onChange: (delta: number, photo?: HTMLElement | null) => void
+}
 
-export function DishCard({ dish, qty, onChange }: Props) {
+export function DishCard({ dish, src, dibujo, rueda, grande, qty, onChange }: Props) {
   // Al agregar, el plato salta desde aquí al pedido.
-  const media = useRef<HTMLDivElement>(null)
-  const add = () => onChange(1, media.current)
+  const puesto = useRef<HTMLDivElement>(null)
+  const add = () => onChange(1, puesto.current)
   return (
-    <div className="dish-card">
-      <div ref={media} className={`dish-media ${dish.image_url ? '' : 'dish-media--empty'}`}>
-        {dish.image_url ? (
-          <img src={dish.image_url} alt="" loading="lazy" decoding="async" />
-        ) : (
-          <span className="dish-media-empty" aria-hidden>{dish.name.slice(0, 1)}</span>
-        )}
-        {dish.is_special ? (
-          <span className="special-tag"><SparkIcon className="size-3.5" /> Especial del día</span>
-        ) : null}
+    <article className={`plato ${grande ? 'grande' : 'fila'}`}>
+      <div className="txt">
+        {dish.is_special ? <span className="especial">Especial de hoy</span> : null}
+        <h3>{dish.name}</h3>
+        {dish.description ? <p>{dish.description}</p> : null}
+        <span className="vale">{formatMoney(dish.price)}</span>
       </div>
-      <div className="dish-body">
-        <h3 className="dish-name">{dish.name}</h3>
-        {dish.description ? <p className="dish-desc">{dish.description}</p> : null}
-        <div className="dish-foot">
-          <span className="dish-price">{formatMoney(dish.price)}</span>
-          {qty === 0 ? (
-            <button type="button" className="add-btn" onClick={add} aria-label={`Agregar ${dish.name}`}>
-              <PlusIcon className="size-4" /> Agregar
-            </button>
+      <div ref={puesto} className="puesto">
+        <div className={`${dibujo ? 'dibujo' : 'loza'} ${rueda ? 'rueda' : 'llega'}`}>
+          {src ? (
+            <img src={src} alt="" loading="lazy" decoding="async" draggable={false} data-libre={dibujo ? '' : undefined} />
           ) : (
-            <div className="stepper" role="group" aria-label={`Cantidad de ${dish.name}`}>
-              <button type="button" onClick={() => onChange(-1)} aria-label={`Quitar uno de ${dish.name}`}>
-                <MinusIcon className="size-4" />
-              </button>
-              <span key={qty} className="stepper-qty pop" aria-live="polite">{qty}</span>
-              <button type="button" onClick={add} aria-label={`Agregar otro ${dish.name}`}>
-                <PlusIcon className="size-4" />
-              </button>
-            </div>
+            <span className="dish-media-empty" aria-hidden>{dish.name.slice(0, 1)}</span>
           )}
         </div>
       </div>
-    </div>
+      {qty === 0 ? (
+        <button type="button" className="mas" onClick={add} aria-label={`Agregar ${dish.name}`}>
+          {grande ? 'Agregar' : <PlusIcon />}
+        </button>
+      ) : (
+        <div className="mas pasos" role="group" aria-label={`Cantidad de ${dish.name}`}>
+          <button type="button" onClick={() => onChange(-1)} aria-label={`Quitar uno de ${dish.name}`}><MinusIcon /></button>
+          <span key={qty} className="pop" aria-live="polite">{qty}</span>
+          <button type="button" onClick={add} aria-label={`Agregar otro ${dish.name}`}><PlusIcon /></button>
+        </div>
+      )}
+    </article>
   )
 }

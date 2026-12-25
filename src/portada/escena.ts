@@ -13,7 +13,7 @@ const VUELO = 0.82 // segundos en el aire
 
 export type Escena = ReturnType<typeof montarEscena>
 
-export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: number) => void) {
+export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: number) => void, alVer: (seVe: boolean) => void) {
   const $ = <T extends Element>(s: string) => portada.querySelector(s) as unknown as T
   const escena = $<HTMLElement>('.escena')
   const lanzado = $<HTMLElement>('.lanzado')
@@ -41,7 +41,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
   let i = 0
   let arr = 0, arrV = 0, inc = 0, incV = 0 // arrastre con el dedo e inclinación del plato
   let agarrado = false
-  let vista = true, corre = false, antes = 0, cuadroId = 0, miro = 0
+  let vista = true, corre = false, antes = 0, cuadroId = 0, miro = 0, agito = 0
   let y = window.scrollY, yAntes = y, parallax = true
   let pasoToca = 0
   let tGlobo = 0, tCola = 0
@@ -53,6 +53,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
     let nodo: HTMLElement
     if (p.src) {
       nodo = Object.assign(document.createElement('img'), { src: p.src, alt: '', draggable: false })
+      if (p.dibujo) nodo.dataset.libre = ''
     } else {
       // La misma clase que la carta: el salto al pedido copia la inicial de aquí.
       nodo = Object.assign(document.createElement('span'), { className: 'dish-media-empty', textContent: p.nombre.slice(0, 1) })
@@ -205,6 +206,12 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
 
   // Un solo reloj, y solo mientras la portada se ve.
   function cuadro(t: number) {
+    // Mientras solo respira, basta con la mitad de los cuadros; con el dedo, el scroll o un gesto, todos.
+    const calma = vuelo.t < 0 && !agarrado && !actor.gesto && t - miro > 1200 && t - agito > 1200 && window.scrollY === y
+    if (calma && t - antes < 30) {
+      cuadroId = requestAnimationFrame(cuadro)
+      return
+    }
     const dt = min(0.034, (t - antes) / 1000 || 0.016)
     antes = t
     if (t - miro > 2600) {
@@ -224,6 +231,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
   }
 
   function despierta() {
+    agito = performance.now()
     if (document.hidden) return
     if (quieto()) {
       actor.mirada = null
@@ -336,6 +344,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
 
   const enPantalla = new IntersectionObserver(([e]) => {
     vista = e.isIntersecting
+    alVer(vista)
     despierta()
   }, { rootMargin: '-40px 0px 0px' })
   enPantalla.observe(portada)

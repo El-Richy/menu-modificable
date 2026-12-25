@@ -36,7 +36,7 @@ body { margin: 0; min-height: 100dvh; color: var(--ink); font-family: var(--font
 @keyframes drift-b { to { transform: translate3d(-14vw, 16vh, 0) scale(0.92); } }
 @keyframes drift-c { to { transform: translate3d(10vw, -14vh, 0) scale(1.1); } }
 
-/* ---------- Superficies de vidrio en CSS (paneles y hoja del carrito) ---------- */
+/* ---------- Superficies de vidrio en CSS (paneles del administrador) ---------- */
 .glass-panel {
   position: relative;
   border-radius: 28px;
@@ -47,92 +47,7 @@ body { margin: 0; min-height: 100dvh; color: var(--ink); font-family: var(--font
   backdrop-filter: blur(22px) saturate(160%);
 }
 
-/* ---------- Bajo la portada (portada/portada.css) ---------- */
-.hero-tagline { font-size: 15px; color: rgb(28 25 23 / 0.75); margin-bottom: 8px; }
-@media (min-width: 900px) { .bajo-portada .hero-tagline { display: none; } }
-.hero-hours { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.6); border: 1px solid rgb(255 255 255 / 0.8); }
-.notes { margin-top: 12px; padding: 12px 16px; border-radius: 18px; font-size: 14px; background: rgb(255 247 237 / 0.75); border: 1px solid rgb(251 146 60 / 0.35); color: #7c2d12; }
-
-/* ---------- Barra de categorías ---------- */
-.cat-bar { position: sticky; top: 0; z-index: 20; padding: 10px 0; }
-.cat-bar-inner { max-width: 72rem; margin: 0 auto; padding: 0 16px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-.cat-bar-inner::-webkit-scrollbar { display: none; }
-.cat-chip { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  background: rgb(255 255 255 / 0.55); border: 1px solid rgb(255 255 255 / 0.75); box-shadow: 0 6px 18px -8px rgb(60 30 10 / 0.25);
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); transition: background .3s var(--ease-out), color .3s var(--ease-out), transform .2s var(--ease-out); }
-.cat-chip:active { transform: scale(0.96); }
-.cat-chip[aria-current="true"] { background: var(--ink); color: white; border-color: var(--ink); }
-.cat-chip-count { font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: rgb(0 0 0 / 0.08); }
-.cat-chip[aria-current="true"] .cat-chip-count { background: rgb(255 255 255 / 0.2); }
-
-.section-title { font-family: var(--font-display); font-weight: 650; font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 4px 12px; }
-
-/* ---------- Grilla de platos ---------- */
-.dish-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); list-style: none; padding: 0; margin: 0; }
-.dish-grid > li { display: flex; }
-.dish-card { position: relative; display: flex; flex-direction: column; width: 100%; padding: 11px; border-radius: 28px; }
-/* Transparencia CSS normal, sin backdrop-filter: el fondo son degradados suaves, así que esmerilarlo no se nota
-   y sí cuesta en cada cuadro del desplazamiento. */
-.dish-card, .foot-pill { color: #171717; background: rgb(255 255 255 / 0.72);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08); }
-.foot-pill { display: inline-block; padding: 9px 17px; border-radius: 999px; }
-.dish-media { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #ffd7b8, #ffb38a 50%, #ff8f6b); }
-.dish-media--empty { aspect-ratio: 16 / 6; }
-.dish-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
-.dish-card:hover .dish-media--empty { aspect-ratio: 16 / 6; }
-.dish-media img { transform: scale(1.04); }
-.dish-media-empty { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 56px; color: rgb(255 255 255 / 0.9); text-shadow: 0 4px 20px rgb(150 50 0 / 0.3); }
-.special-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: white; background: rgb(28 25 23 / 0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.dish-body { display: flex; flex-direction: column; flex: 1; padding: 12px 8px 6px; }
-.dish-name { font-weight: 700; font-size: 17px; line-height: 1.25; }
-.dish-desc { margin-top: 4px; font-size: 14px; line-height: 1.45; opacity: 0.72; }
-.dish-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dish-price { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
-
-.add-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px; color: white; background: var(--ink);
-  box-shadow: 0 8px 18px -8px rgb(28 25 23 / 0.6); transition: transform .25s var(--ease-spring), box-shadow .25s var(--ease-out); }
-.add-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -8px rgb(28 25 23 / 0.55); }
-.add-btn:active { transform: scale(0.94); }
-
-.stepper { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.7); border: 1px solid rgb(0 0 0 / 0.06); box-shadow: inset 0 1px 0 white; }
-.stepper button { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; transition: background .2s, transform .2s var(--ease-spring); }
-.stepper button:hover { background: rgb(0 0 0 / 0.06); }
-.stepper button:active { transform: scale(0.88); }
-.stepper-qty { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-.stepper--sm { height: 36px; }
-.stepper--sm button { width: 30px; height: 30px; }
-
-/* ---------- Barra flotante y hoja del carrito ---------- */
-.cart-bar { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; display: flex; justify-content: center; pointer-events: none;
-  transform: translateY(140%); opacity: 0; transition: transform .5s var(--ease-spring), opacity .3s var(--ease-out); }
-.cart-bar.is-visible { transform: none; opacity: 1; }
-.cart-bar.is-visible > * { pointer-events: auto; }
-.cart-bar-btn { box-shadow: 0 18px 40px -12px rgb(194 65 12 / 0.65); }
-.cart-bar-badge { position: relative; display: inline-flex; }
-.cart-bar-count { position: absolute; right: -9px; top: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: white; color: var(--accent); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
-
-/* El platico que salta de la foto al pedido (flyToOrder.ts). Por encima de la barra, debajo de la hoja. */
-.fly-dish { position: fixed; left: 0; top: 0; z-index: 35; display: grid; place-items: center; overflow: hidden; border-radius: 999px; border: 3px solid white; pointer-events: none; will-change: transform;
-  font-family: var(--font-display); font-size: 44px; color: white; background: linear-gradient(135deg, #ffd7b8, #ff8f6b); box-shadow: 0 16px 30px -10px rgb(60 30 10 / 0.5); }
-.fly-dish img { width: 100%; height: 100%; object-fit: cover; }
-
-.sheet-root { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
-.sheet-root.is-open { pointer-events: auto; }
-.sheet-scrim { position: absolute; inset: 0; background: rgb(28 25 23 / 0.28); opacity: 0; transition: opacity .35s var(--ease-out); }
-.is-open .sheet-scrim { opacity: 1; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88dvh; display: flex; flex-direction: column; border-radius: 30px 30px 0 0; padding-bottom: env(safe-area-inset-bottom);
-  --glass-bg: rgb(255 250 245 / 0.78); transform: translateY(105%); transition: transform .5s var(--ease-out); }
-.is-open .sheet { transform: none; }
-@media (min-width: 768px) {
-  .sheet { left: auto; top: 16px; right: 16px; bottom: 16px; width: 420px; max-height: none; border-radius: 30px; transform: translateX(calc(100% + 24px)); }
-}
-.sheet-grip { width: 44px; height: 5px; border-radius: 99px; background: rgb(0 0 0 / 0.15); margin: 10px auto 4px; }
-@media (min-width: 768px) { .sheet-grip { visibility: hidden; } }
-.sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
-.sheet-foot { display: flex; flex-direction: column; gap: 12px; padding: 14px 20px 18px; border-top: 1px solid rgb(0 0 0 / 0.06); }
-.line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: rgb(255 255 255 / 0.6); }
-.line-total { min-width: 72px; text-align: right; font-weight: 700; }
-
+/* ---------- Botón redondo ---------- */
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 999px; display: grid; place-items: center; background: rgb(255 255 255 / 0.6); border: 1px solid rgb(0 0 0 / 0.06); transition: background .2s, transform .2s var(--ease-spring); }
 .icon-btn:hover { background: white; }
 .icon-btn:active { transform: scale(0.9); }
@@ -162,18 +77,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
 .admin-tabs { display: flex; justify-content: center; overflow-x: auto; padding: 4px 0; }
 
-/* ---------- Estados ---------- */
-.skeleton { height: 300px; border-radius: 28px; background: linear-gradient(100deg, rgb(255 255 255 / 0.35) 30%, rgb(255 255 255 / 0.75) 50%, rgb(255 255 255 / 0.35) 70%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
-@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.empty { padding: 40px 0; }
-.empty-plate { width: 88px; height: 88px; margin: 0 auto; border-radius: 999px; display: grid; place-items: center; font-size: 40px; background: rgb(255 255 255 / 0.7); box-shadow: var(--shadow-soft); animation: float 4s ease-in-out infinite; }
-@keyframes float { 50% { transform: translateY(-6px); } }
-
 /* ---------- Animaciones de entrada y micro-interacciones ---------- */
 .fade-up { animation: fade-up .6s var(--ease-out) both; }
-.card-in { animation: card-in .7s var(--ease-out) both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
-@keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 .pop { animation: pop .35s var(--ease-spring); display: inline-block; }
 @keyframes pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
 .bump { animation: bump .45s var(--ease-spring); }
@@ -185,6 +91,5 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel, .cat-chip { background: rgb(255 255 255 / 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .dish-card, .foot-pill { background: rgb(255 255 255 / 0.95); }
+  .glass-panel { background: rgb(255 255 255 / 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

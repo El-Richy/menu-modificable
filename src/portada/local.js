@@ -35,6 +35,9 @@ export const LOCALES = {
   casa: { n: "Casa", pared: "rombos", cuelga: ["ajos", "sarten", "hierbas", "cucharon", "ajos", "sartencita", "hierbas"], canto: ["#fffaf0", "#efe3cd", "#bfa77f"], frente: "mantel" },
 };
 
+/* La pared de un local como imagen de fondo: la carta la repite en sus tarjetas. */
+export const fondoPared = (local) => { const [w, h, d] = PAREDES[LOCALES[local].pared]; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${d}</svg>`)}")`; };
+
 export class Local {
   constructor(caja) {
     this.caja = caja; this.p = []; this.toque = 0;

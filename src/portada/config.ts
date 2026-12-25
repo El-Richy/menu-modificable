@@ -45,6 +45,8 @@ export const PORTADA = {
     'Limonada de la casa': limonada,
     'Refresco de frutos rojos': frutos,
   } as Record<string, string>,
+  /** Dibujos que no ruedan al llegar: un vaso de lado se riega. */
+  quietos: [limonada, frutos] as string[],
   /** Lo que dice el personaje. {plato} es el primero de los platos de hoy. */
   frases: {
     hola: 'Hoy toca {plato}. Punto.',

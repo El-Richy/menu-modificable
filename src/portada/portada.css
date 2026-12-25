@@ -4,8 +4,8 @@
 @font-face { font-family: 'Space Grotesk'; src: url(./fuentes/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: 'Young Serif'; src: url(./fuentes/young-serif.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 
-.portada { --rebote: cubic-bezier(.3, 1.5, .5, 1); position: relative; display: flex; flex-direction: column; height: clamp(470px, calc(100svh - 72px), 820px);
-  overflow: hidden; isolation: isolate; padding: 18px 20px 44px; color: #fff; background: var(--fondo); border-radius: 0 0 26px 26px; }
+.portada { --rebote: cubic-bezier(.3, 1.5, .5, 1); position: relative; display: flex; flex-direction: column; height: clamp(470px, calc(100svh - 50px), 820px);
+  overflow: hidden; isolation: isolate; padding: 18px 20px 46px; color: #fff; background: var(--fondo); }
 .portada [hidden] { display: none; }
 .portada button { touch-action: manipulation; cursor: pointer; }
 .portada button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; box-shadow: 0 0 0 2px #0009; }
@@ -83,7 +83,7 @@
 
 @media (max-height: 600px) and (max-width: 899px) { .portada { height: 470px; } .portada h1 { font-size: 36px; } }
 @media (min-width: 900px) {
-  .portada { height: clamp(560px, calc(100svh - 72px), 860px); justify-content: flex-end; padding: 0 max(40px, calc(50vw - 600px)) 122px; }
+  .portada { height: clamp(560px, calc(100svh - 50px), 860px); justify-content: flex-end; padding: 0 max(40px, calc(50vw - 600px)) 122px; }
   .portada .marca, .portada .ficha { width: 46%; }
   .portada .marca { padding-bottom: 26px; }
   .portada h1 { font-size: clamp(64px, 7.4vw, 112px); margin: 12px 0 18px; }

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, NOTE_MAX, whatsAppHref, type CartLine, type OrderMode } from '@/lib/order'
 import type { Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
@@ -60,10 +59,10 @@ export function CartSheet({ open, onClose, lines, settings, onChange, onClear }:
   return (
     <div className={`sheet-root ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
       <div className="sheet-scrim" onClick={onClose} />
-      <div ref={panel} className="sheet glass-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div className="sheet-grip" aria-hidden />
         <div className="flex items-center justify-between gap-3 px-5 pt-2 pb-3">
-          <h2 id="sheet-title" className="text-xl font-semibold">Tu pedido</h2>
+          <h2 id="sheet-title">Tu pedido</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar pedido" data-autofocus>
             <CloseIcon />
           </button>
@@ -90,15 +89,14 @@ export function CartSheet({ open, onClose, lines, settings, onChange, onClear }:
           <div className="mt-5 space-y-4">
             <div>
               <span className="field-label" id="modo-label">¿Cómo lo quieres?</span>
-              <GlassTabs
-                aria-label="Tipo de pedido"
-                value={mode}
-                onValueChange={(v) => setMode(v as OrderMode)}
-                options={[
-                  { value: 'mesa', label: 'Comer aquí' },
-                  { value: 'recoger', label: 'Para recoger' },
-                ]}
-              />
+              <div className="modos" role="radiogroup" aria-labelledby="modo-label">
+                {([['mesa', 'Comer aquí'], ['recoger', 'Para recoger']] as const).map(([v, texto]) => (
+                  <label key={v}>
+                    <input type="radio" name="modo" value={v} checked={mode === v} onChange={() => setMode(v)} />
+                    <span>{texto}</span>
+                  </label>
+                ))}
+              </div>
             </div>
             <div className="grid grid-cols-[1fr_auto] gap-3">
               <label className="field">
@@ -125,9 +123,7 @@ export function CartSheet({ open, onClose, lines, settings, onChange, onClear }:
             <AnimatedMoney value={total} className="text-2xl font-semibold tabular-nums" />
           </div>
           {canSend ? (
-            <GlassButton asChild material="tinted" size="lg" className="w-full bg-[#128c4a] text-white" icon={<WhatsAppIcon />} iconPosition="start">
-              <a href={href} target="_blank" rel="noopener noreferrer">Enviar pedido por WhatsApp</a>
-            </GlassButton>
+            <a className="enviar" href={href} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Enviar pedido por WhatsApp</a>
           ) : (
             <p className="rounded-2xl bg-amber-100/80 px-4 py-3 text-sm text-amber-900">
               El restaurante aún no ha configurado su WhatsApp. Pide directamente al personal.

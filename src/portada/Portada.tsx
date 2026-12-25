@@ -1,9 +1,8 @@
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { formatMoney } from '@/lib/order'
-import { COLORES, LETRAS, PORTADA } from './config'
 import { montarEscena, type Escena } from './escena'
 import type { PlatoPortada } from './hoy'
-import { mezcla } from './local.js'
+import { FONDO } from './colores'
 import './portada.css'
 
 export type PortadaHandle = { reaccionar: (especial: boolean) => void }
@@ -16,38 +15,29 @@ type Props = {
   fecha: string
   platos: PlatoPortada[]
   onAgregar: (id: number, foto: HTMLElement | null) => void
+  /** La portada entra o sale de la pantalla. */
+  onVista: (seVe: boolean) => void
 }
 
-// Los colores de la escena salen todos del color del negocio.
-const [fondo, hondo, acento, sobreAcento, prenda, prendaFilo] = COLORES[PORTADA.color]
-const [letra, peso] = LETRAS[PORTADA.letra]
-const tono = (p: number) => mezcla(fondo, '#ffffff', p)
-const estilo = {
-  '--fondo': fondo, '--hondo': hondo, '--acento': acento, '--sobre-acento': sobreAcento,
-  '--prenda': prenda, '--prenda-filo': prendaFilo, '--cuadro': `${prenda}8c`,
-  '--t0': mezcla(fondo, hondo, PORTADA.color === 'noche' ? 1 : 0.85), '--t1': tono(0.1), '--t2': tono(0.22), '--t3': tono(0.42),
-  '--letra': `'${letra}'`, '--peso': peso,
-} as CSSProperties
-
-export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar }: Props) {
+export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar, onVista }: Props) {
   const raiz = useRef<HTMLElement>(null)
   const escena = useRef<Escena>(null)
   const [ver, setVer] = useState({ i: 0, dir: 1 })
 
   useEffect(() => {
-    escena.current = montarEscena(raiz.current!, (i, dir) => setVer({ i, dir }))
+    escena.current = montarEscena(raiz.current!, (i, dir) => setVer({ i, dir }), onVista)
     return () => escena.current?.destruir()
-  }, [])
+  }, [onVista])
   useEffect(() => escena.current?.ponerPlatos(platos), [platos])
   useImperativeHandle(ref, () => ({ reaccionar: (especial) => escena.current?.reaccionar(especial) }), [])
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fondo)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', FONDO)
   }, [])
 
   const plato = platos[ver.i] ?? platos[0]
 
   return (
-    <header ref={raiz} className="portada" style={estilo}>
+    <header ref={raiz} className="portada">
       <div className="local" aria-hidden="true" />
       <div className="marca">
         {logo ? <img src={logo} alt="" className="logo" width={44} height={44} /> : null}

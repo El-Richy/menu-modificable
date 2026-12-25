@@ -40,6 +40,8 @@ export function flyToOrder(photo: HTMLElement, onLand: () => void) {
   dot.setAttribute('aria-hidden', 'true')
   dot.style.width = dot.style.height = `${size}px`
   const img = photo.querySelector('img')
+  // Un dibujo ya trae su plato y su forma: salta tal cual, sin recortarlo en redondo.
+  if (img?.dataset.libre !== undefined) dot.classList.add('libre')
   if (img) {
     const copy = document.createElement('img')
     copy.src = img.currentSrc || img.src

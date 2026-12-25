@@ -11,3 +11,4 @@ export class Local {
   paso(dt: number): void
   baja(px: number): void
 }
+export const fondoPared: (local: NombreLocal) => string
