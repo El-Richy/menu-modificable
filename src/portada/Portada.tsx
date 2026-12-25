@@ -74,6 +74,7 @@ export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar }: P
           <path d="M16 32C17 24 21 19 27 17.5" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" opacity=".8" />
           <path d="M6 38H54V43Q54 45 52 45H8Q6 45 6 43z" fill="#3a2b20" stroke="#2b2019" strokeWidth="2" strokeLinejoin="round" />
         </svg>
+        <button type="button" className="timbre" aria-label="Tocar el timbre" />
         <button type="button" className="toca" aria-label="Tocar al personaje" />
         <p className="globo calla" aria-live="polite" />
       </div>

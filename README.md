@@ -23,7 +23,7 @@ El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 
 ## La portada
 
-El menú abre con un personaje en la barra del local que presenta los platos de hoy: primero los marcados como **especial del día** y, si faltan, el primero con imagen de cada categoría (hasta cuatro). Se cambia de plato con las flechas o deslizando.
+El menú abre con un personaje en la barra del local que presenta los platos de hoy: primero los marcados como **especial del día** y, si faltan, el primero con imagen de cada categoría (hasta cuatro). Se cambia de plato con las flechas o deslizando. Al tocar el **timbre** del mesón, suena (sintetizado en el navegador, sin archivo de audio). En un iPhone con el interruptor de silencio puesto puede no sonar.
 
 El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de diseño de cada negocio está en [`src/portada/config.ts`](src/portada/config.ts): color, letra, fondo (cocina, parrilla, cafetería o casa), personaje (cuchara, hamburguesa, taza o arepa), frases y **platos dibujados**. Un plato que no esté en `dibujos` sale con su foto servida en un plato; para usar solo fotos, deja `dibujos: {}`.
 

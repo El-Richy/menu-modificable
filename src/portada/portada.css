@@ -46,6 +46,9 @@
 .portada .toca { position: absolute; left: 0; bottom: 0; z-index: 3; border-radius: 40% 40% 20px 20px; }
 .portada .campana { position: absolute; z-index: 1; overflow: visible; transform-origin: 50% 92%; pointer-events: none; }
 .portada .ondas path { opacity: 0; }
+/* El timbre se toca: un botón más grande que el dibujo, por encima del plato y del personaje. */
+.portada .timbre { position: absolute; z-index: 4; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.portada .timbre:active { background: #ffffff24; }
 .portada .lanzado { position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none; will-change: transform; }
 .portada .lanzado > * { position: absolute; inset: 0; border-radius: 50%; }
 .portada .cara img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px #0005); }

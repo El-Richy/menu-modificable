@@ -4,6 +4,7 @@ import { Local } from './local.js'
 import { n2, Personaje } from './personaje.js'
 import { PORTADA } from './config'
 import type { PlatoPortada } from './hoy'
+import { sonarTimbre } from './timbre'
 
 const { abs, cos, max, min, PI, sin } = Math
 const RADIO = 72 // del plato, en unidades del dibujo
@@ -20,6 +21,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
   const toca = $<HTMLElement>('.toca')
   const globo = $<HTMLElement>('.globo')
   const campana = $<SVGSVGElement>('.campana')
+  const timbre = $<HTMLElement>('.timbre')
   const titulo = $<HTMLElement>('h1')
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -94,8 +96,11 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
     })
     portada.style.setProperty('--suelo', `${suelo}px`)
 
-    const cx = min(px, M.w - 29 * M.k)
+    const toque = max(48, min(72, 56 * M.k)) // para el dedo: nunca menos de 48 px
+    // En el teléfono las flechas están a la misma altura: el timbre se corre para no quedar debajo.
+    const cx = min(px, M.w - 29 * M.k, grande ? Infinity : M.w - 100 - toque / 2)
     campana.style.cssText = `width:${46 * M.k}px;left:${cx - 23 * M.k}px;bottom:${SUELO - 3 * M.k}px`
+    timbre.style.cssText = `width:${toque}px;height:${toque}px;left:${cx - toque / 2}px;bottom:${max(0, SUELO - 8 * M.k)}px`
     ponerPlato()
     despierta()
   }
@@ -278,6 +283,12 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
       e.preventDefault()
     }, { capture: true, signal: fin.signal })
   }
+
+  timbre.addEventListener('click', () => {
+    sonarTimbre()
+    tocarCampana()
+    despierta()
+  }, oye)
 
   toca.addEventListener('click', () => {
     if (vuelo.t >= 0) return
