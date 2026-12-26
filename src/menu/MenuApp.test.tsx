@@ -74,6 +74,22 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
+describe('sin almacenamiento', () => {
+  it('el menú abre y deja pedir aunque el navegador bloquee localStorage', async () => {
+    const real = Object.getOwnPropertyDescriptor(window, 'localStorage')!
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('bloqueado', 'SecurityError') } })
+    try {
+      await abrir()
+      await tocar('Agregar Ajiaco')
+      expect(barra()).toMatch(/^1Ver pedido/)
+      await tocar(caja.querySelector('.cart-bar button')!.textContent!.trim())
+      expect(caja.querySelector('.sheet .line')?.textContent).toContain('Ajiaco')
+    } finally {
+      Object.defineProperty(window, 'localStorage', real)
+    }
+  })
+})
+
 describe('doble toque', () => {
   it('el segundo toque no quita el plato recién agregado; después, sí se puede quitar', async () => {
     await abrir()

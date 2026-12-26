@@ -1,0 +1,9 @@
+// localStorage puede faltar o fallar (bloqueado por el navegador, modo privado, lleno). El menú
+// tiene que abrir y dejar pedir igual: solo se pierde recordar el pedido al recargar.
+export function leer(llave: string): string | null {
+  try { return localStorage.getItem(llave) } catch { return null }
+}
+
+export function guardar(llave: string, valor: string): void {
+  try { localStorage.setItem(llave, valor) } catch { /* sin guardar */ }
+}

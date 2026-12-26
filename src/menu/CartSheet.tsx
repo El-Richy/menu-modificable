@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { guardar, leer } from '@/lib/almacen'
 import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, NOTE_MAX, whatsAppHref, type CartLine, type OrderMode } from '@/lib/order'
 import type { Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
@@ -17,7 +18,7 @@ type Props = {
 
 export function CartSheet({ open, onClose, lines, settings, onChange, onClear }: Props) {
   const saved = (() => {
-    try { return JSON.parse(localStorage.getItem(DETAILS_KEY) ?? '{}') } catch { return {} }
+    try { return JSON.parse(leer(DETAILS_KEY) ?? '{}') ?? {} } catch { return {} }
   })()
   const [name, setName] = useState<string>(saved.name ?? '')
   const [mode, setMode] = useState<OrderMode>(saved.mode === 'recoger' ? 'recoger' : 'mesa')
@@ -27,7 +28,7 @@ export function CartSheet({ open, onClose, lines, settings, onChange, onClear }:
   const lastFocus = useRef<Element | null>(null)
 
   useEffect(() => {
-    localStorage.setItem(DETAILS_KEY, JSON.stringify({ name, mode }))
+    guardar(DETAILS_KEY, JSON.stringify({ name, mode }))
   }, [name, mode])
 
   // Foco, Escape y bloqueo de scroll mientras está abierto.

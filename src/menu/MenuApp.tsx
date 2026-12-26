@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { publicClient } from '@/lib/supabase'
+import { guardar, leer } from '@/lib/almacen'
 import { cartCount, cartLines, cartTotal, groupByCategory, nextQty, packCart, setQty, unpackCart, type Cart } from '@/lib/order'
 import type { Category, Dish, Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
@@ -25,7 +26,7 @@ export function MenuApp() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [dishes, setDishes] = useState<Dish[]>([])
-  const [cart, setCart] = useState<Cart>(() => unpackCart(localStorage.getItem(CART_KEY), Date.now()))
+  const [cart, setCart] = useState<Cart>(() => unpackCart(leer(CART_KEY), Date.now()))
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -68,7 +69,7 @@ export function MenuApp() {
   }, [load])
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, packCart(cart, Date.now()))
+    guardar(CART_KEY, packCart(cart, Date.now()))
   }, [cart])
 
   const name = settings?.restaurant_name?.trim() || 'Mi Restaurante'
