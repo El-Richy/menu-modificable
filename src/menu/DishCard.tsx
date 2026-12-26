@@ -3,6 +3,10 @@ import { formatMoney } from '@/lib/order'
 import type { Dish } from '@/lib/types'
 import { MinusIcon, PlusIcon } from '@/ui/icons'
 
+// Con el primero, «Agregar» se vuelve «− 1 +» y el «−» queda bajo el dedo: el segundo toque de un
+// doble toque lo quitaría. Por eso el «−» no cuenta durante un instante.
+const DOBLE_TOQUE_MS = 500
+
 type Props = {
   dish: Dish
   /** El dibujo del negocio o la foto. */
@@ -19,7 +23,14 @@ type Props = {
 export function DishCard({ dish, src, dibujo, rueda, grande, qty, onChange }: Props) {
   // Al agregar, el plato salta desde aquí al pedido.
   const puesto = useRef<HTMLDivElement>(null)
-  const add = () => onChange(1, puesto.current)
+  const primero = useRef(-Infinity)
+  const add = () => {
+    if (qty === 0) primero.current = performance.now()
+    onChange(1, puesto.current)
+  }
+  const remove = () => {
+    if (performance.now() - primero.current >= DOBLE_TOQUE_MS) onChange(-1)
+  }
   return (
     <article className={`plato ${grande ? 'grande' : 'fila'}`}>
       <div className="txt">
@@ -43,7 +54,7 @@ export function DishCard({ dish, src, dibujo, rueda, grande, qty, onChange }: Pr
         </button>
       ) : (
         <div className="mas pasos" role="group" aria-label={`Cantidad de ${dish.name}`}>
-          <button type="button" onClick={() => onChange(-1)} aria-label={`Quitar uno de ${dish.name}`}><MinusIcon /></button>
+          <button type="button" onClick={remove} aria-label={`Quitar uno de ${dish.name}`}><MinusIcon /></button>
           <span key={qty} className="pop" aria-live="polite">{qty}</span>
           <button type="button" onClick={add} aria-label={`Agregar otro ${dish.name}`}><PlusIcon /></button>
         </div>
