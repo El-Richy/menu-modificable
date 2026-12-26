@@ -10,6 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/postgrest-js": "2.120.0",
+    "@supabase/realtime-js": "2.120.0",
     "@supabase/supabase-js": "2.120.0",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",

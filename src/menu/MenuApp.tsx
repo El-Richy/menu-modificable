@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { publicClient } from '@/lib/supabase'
 import { guardar, leer } from '@/lib/almacen'
 import { cartCount, cartLines, cartTotal, groupByCategory, mergeChanges, nextQty, packCart, reviewCart, setQty, unpackCart, unpackSeen, type Cart, type CartChange } from '@/lib/order'
 import type { Category, Dish, Settings } from '@/lib/types'
@@ -7,6 +6,7 @@ import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { ClockIcon } from '@/ui/icons'
 import { DishCard } from './DishCard'
 import { CartChanges } from './CartChanges'
+import { escucharMenu, leerMenu, type Menu } from './datos'
 import { CartSheet } from './CartSheet'
 import { Asomado, type AsomadoHandle } from './Asomado'
 import { flyToOrder } from './flyToOrder'
@@ -17,7 +17,6 @@ import { buscaImagen, platoGrande, platosDeHoy } from '@/portada/hoy'
 import './carta.css'
 
 const CART_KEY = 'menu-carrito'
-const supabase = publicClient()
 const imagen = buscaImagen(PORTADA.dibujos)
 
 type Status = 'loading' | 'ready' | 'error'
@@ -35,41 +34,39 @@ export function MenuApp() {
   const [active, setActive] = useState<number | null>(null)
 
   const load = useCallback(async () => {
-    const [s, c, d] = await Promise.all([
-      supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
-      supabase.from('categories').select('id,name,sort_order,is_example').order('sort_order'),
-      supabase.from('dishes').select('*').eq('is_available', true).order('sort_order'),
-    ])
-    if (s.error || c.error || d.error) {
+    let menu: Menu
+    try {
+      menu = await leerMenu()
+    } catch {
       setStatus((prev) => (prev === 'ready' ? prev : 'error'))
       return
     }
-    setSettings(s.data as Settings)
-    setCategories(c.data as Category[])
-    setDishes(d.data as Dish[])
+    setSettings(menu.settings)
+    setCategories(menu.categories)
+    setDishes(menu.dishes)
     setStatus('ready')
   }, [])
 
-  // Carga inicial + actualización en vivo cuando el dueño cambia el menú.
+  useEffect(() => { load() }, [load])
+
+  // Actualización en vivo cuando el dueño cambia el menú.
+  const listo = status === 'ready'
   useEffect(() => {
-    load()
+    if (!listo) return
     let timer: number | undefined
     const refresh = () => {
       window.clearTimeout(timer)
       timer = window.setTimeout(load, 250)
     }
-    const channel = supabase
-      .channel('menu-en-vivo')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'settings' }, refresh)
-      .subscribe()
+    const callar = escucharMenu(refresh)
     const onVisible = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
-      supabase.removeChannel(channel)
+      callar()
     }
-  }, [load])
+  }, [listo, load])
 
   // Si un plato del pedido se agota o cambia de precio, se avisa: nada desaparece en silencio.
   useEffect(() => {

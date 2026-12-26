@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Dish, Settings } from '@/lib/types'
+import type { Menu } from './datos'
 
 const plato = (over: Partial<Dish>): Dish => ({
   id: 1, category_id: 1, name: 'Ajiaco', description: '', price: 20000, image_url: null,
@@ -13,22 +14,13 @@ const base = {
   dishes: [plato({ image_url: 'ajiaco.webp' }), plato({ id: 2, name: 'Limonada', price: 7000, is_special: false })],
 }
 // El «servidor»: las pruebas cambian lo que devuelve y avisan como el canal en vivo.
-const servidor = vi.hoisted(() => ({ datos: {} as Record<string, unknown>, avisar: () => {} }))
-vi.mock('@/lib/supabase', () => ({
-  publicClient: () => ({
-    from: (tabla: string) => {
-      const q = {
-        select: () => q, eq: () => q, order: () => q, maybeSingle: () => q,
-        then: (ok: (r: unknown) => void) => ok({ data: servidor.datos[tabla], error: null }),
-      }
-      return q
-    },
-    channel: () => {
-      const c = { on: (_e: string, _f: unknown, fn: () => void) => { servidor.avisar = fn; return c }, subscribe: () => c }
-      return c
-    },
-    removeChannel: () => {},
-  }),
+const servidor = vi.hoisted(() => ({ datos: {} as Menu, caido: false, avisar: () => {} }))
+vi.mock('./datos', () => ({
+  leerMenu: async () => {
+    if (servidor.caido) throw new Error('sin red')
+    return servidor.datos
+  },
+  escucharMenu: (avisar: () => void) => { servidor.avisar = avisar; return () => {} },
 }))
 vi.mock('@/portada/Portada', () => ({ Portada: () => null }))
 vi.mock('./Asomado', () => ({ Asomado: () => null }))
@@ -64,6 +56,7 @@ const barra = () => caja.querySelector('.cart-bar.is-visible')?.textContent ?? n
 const cambios = () => [...caja.querySelectorAll('.cambios li')].map((x) => x.textContent)
 
 beforeEach(() => {
+  servidor.caido = false
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.useFakeTimers()
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))

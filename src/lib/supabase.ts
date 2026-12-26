@@ -1,17 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
+import { SUPABASE_KEY, SUPABASE_URL } from './conexion'
 
-// Llave pública (publishable): es segura en el navegador porque la base de datos está
-// protegida con RLS. Nunca pongas aquí la llave service_role / secret.
-export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://jdjjmwnoufccuklgwnsq.supabase.co'
-export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_f1C5S7nCAuQZF8r7CCI8Cw_r_jlwmCF'
-
-/** Cliente del menú público: no guarda sesión, siempre ve el menú como un cliente. */
-export const publicClient = () =>
-  createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
-
-/** Cliente del panel de administración: guarda la sesión del dueño. */
+/** Cliente del panel de administración: guarda la sesión del dueño. El menú público usa menu/datos.ts. */
 export const adminClient = () =>
   createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: 'menu-admin-auth' },
