@@ -172,6 +172,7 @@ export function MenuApp() {
         logo={settings?.logo_url}
         fecha={today}
         platos={hoy}
+        cargando={status === 'loading'}
         onAgregar={(id, foto) => change(id, 1, foto)}
         onVista={setEnPortada}
       />

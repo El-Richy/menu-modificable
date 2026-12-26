@@ -38,6 +38,8 @@
 .portada .hoy { font-size: 14px; font-weight: 600; opacity: .92; }
 .portada h1 { font-size: clamp(40px, min(13.2vw, 8.4svh), 64px); letter-spacing: -.025em; margin-top: 6px; max-width: 9.5em; min-height: 1em; }
 .portada .lema { display: none; }
+/* Casi todos los nombres van en dos líneas en el teléfono. */
+.portada.espera h1 { min-height: 2em; }
 
 /* Escena */
 .portada .escena { position: relative; flex: 1 1 0; min-height: 0; margin: 0 -20px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -67,7 +69,7 @@
 .portada .globo.calla { transform: scale(.2) rotate(-8deg); opacity: 0; }
 
 /* El plato que presenta */
-.portada .ficha { display: flex; align-items: center; gap: 14px; margin-top: 18px; position: relative; }
+.portada .ficha { display: flex; align-items: center; gap: 14px; margin-top: 18px; min-height: 55px; position: relative; }
 .portada[data-frente=damero] .ficha, .portada[data-frente=mantel] .ficha { margin-top: 36px; }
 .portada .dato { flex: 1; min-width: 0; animation: portada-entra .42s both; }
 @keyframes portada-entra { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 26px)); } }

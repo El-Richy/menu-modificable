@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { formatMoney } from '@/lib/order'
 import { montarEscena, type Escena } from './escena'
 import type { PlatoPortada } from './hoy'
@@ -14,21 +14,24 @@ type Props = {
   logo?: string | null
   fecha: string
   platos: PlatoPortada[]
+  /** Aún no llega la carta: se guarda el espacio del nombre y de la ficha para que nada salte. */
+  cargando?: boolean
   onAgregar: (id: number, foto: HTMLElement | null) => void
   /** La portada entra o sale de la pantalla. */
   onVista: (seVe: boolean) => void
 }
 
-export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar, onVista }: Props) {
+export function Portada({ ref, nombre, lema, logo, fecha, platos, cargando, onAgregar, onVista }: Props) {
   const raiz = useRef<HTMLElement>(null)
   const escena = useRef<Escena>(null)
   const [ver, setVer] = useState({ i: 0, dir: 1 })
 
-  useEffect(() => {
+  // Antes de pintar: si no, el personaje sale un cuadro fuera de su sitio y salta.
+  useLayoutEffect(() => {
     escena.current = montarEscena(raiz.current!, (i, dir) => setVer({ i, dir }), onVista)
     return () => escena.current?.destruir()
   }, [onVista])
-  useEffect(() => escena.current?.ponerPlatos(platos), [platos])
+  useLayoutEffect(() => escena.current?.ponerPlatos(platos), [platos])
   useImperativeHandle(ref, () => ({ reaccionar: (especial) => escena.current?.reaccionar(especial) }), [])
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', FONDO)
@@ -37,7 +40,7 @@ export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar, onV
   const plato = platos[ver.i] ?? platos[0]
 
   return (
-    <header ref={raiz} className="portada">
+    <header ref={raiz} className={`portada ${cargando ? 'espera' : ''}`}>
       <div className="local" aria-hidden="true" />
       <div className="marca">
         {logo ? <img src={logo} alt="" className="logo" width={44} height={44} /> : null}
@@ -93,7 +96,7 @@ export function Portada({ ref, nombre, lema, logo, fecha, platos, onAgregar, onV
             </div>
           ) : null}
         </>
-      ) : null}
+      ) : cargando ? <div className="ficha" aria-hidden="true" /> : null}
     </header>
   )
 }
