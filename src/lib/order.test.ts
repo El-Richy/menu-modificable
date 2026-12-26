@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildOrderMessage, cartCount, cartLines, cartTotal, formatMoney, groupByCategory, isValidWhatsApp,
-  changeText, MAX_QTY, mergeChanges, nextQty, normalizeWhatsApp, packCart, parsePrice, reviewCart, setQty, unpackCart, unpackSeen, whatsAppHref, CART_MAX_AGE_MS,
+  changeText, MAX_QTY, mergeChanges, missingDetail, nextQty, normalizeWhatsApp, packCart, parsePrice, reviewCart, setQty, unpackCart, unpackSeen, whatsAppHref, CART_MAX_AGE_MS,
 } from './order'
 import type { Category, Dish } from './types'
 
@@ -103,6 +103,11 @@ describe('WhatsApp', () => {
         '• 2 × Ajiaco — $40.000\n• 1 × Limonada — $7.000\n\n*Total: $47.000*\n\n' +
         'Nombre: Ana\nPara comer aquí · Mesa 4\nNota: sin cebolla',
     )
+  })
+  it('para comer aquí pide la mesa', () => {
+    expect(missingDetail({ mode: 'mesa', table: ' ' })).toBe('table')
+    expect(missingDetail({ mode: 'mesa', table: '4' })).toBeNull()
+    expect(missingDetail({ mode: 'recoger' })).toBeNull()
   })
   it('omite los datos vacíos', () => {
     const lines = [{ id: 1, name: 'Ajiaco', unit: 20000, qty: 1 }]

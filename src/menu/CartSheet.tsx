@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { guardar, leer } from '@/lib/almacen'
-import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, NOTE_MAX, whatsAppHref, type CartChange, type CartLine, type OrderMode } from '@/lib/order'
+import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, missingDetail, NOTE_MAX, whatsAppHref, type CartChange, type CartLine, type OrderMode } from '@/lib/order'
 import type { Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from '@/ui/icons'
@@ -27,6 +27,8 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
   const [mode, setMode] = useState<OrderMode>(saved.mode === 'recoger' ? 'recoger' : 'mesa')
   const [table, setTable] = useState('')
   const [note, setNote] = useState('')
+  const [falta, setFalta] = useState(false)
+  const mesa = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const lastFocus = useRef<Element | null>(null)
 
@@ -57,8 +59,13 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
   const total = cartTotal(lines)
   const number = settings?.whatsapp_number ?? ''
   const canSend = lines.length > 0 && isValidWhatsApp(number)
+  const sinMesa = missingDetail({ mode, table }) === 'table'
   const message = buildOrderMessage(lines, { restaurant: settings?.restaurant_name, name, mode, table, note })
-  const href = canSend ? whatsAppHref(number, message) : undefined
+  const href = canSend && !sinMesa ? whatsAppHref(number, message) : undefined
+  const pedirMesa = () => {
+    setFalta(true)
+    mesa.current?.focus()
+  }
 
   return (
     <div className={`sheet-root ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
@@ -110,9 +117,10 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
               {mode === 'mesa' ? (
                 <label className="field w-24">
                   <span className="field-label">Mesa</span>
-                  <input className="input" value={table} onChange={(e) => setTable(e.target.value)} maxLength={6} inputMode="numeric" placeholder="#" />
+                  <input ref={mesa} className="input" value={table} onChange={(e) => setTable(e.target.value)} maxLength={6} inputMode="numeric" placeholder="#" required aria-invalid={falta && sinMesa} aria-describedby={falta && sinMesa ? 'falta-mesa' : undefined} />
                 </label>
               ) : null}
+              {falta && sinMesa ? <p id="falta-mesa" className="falta" role="alert">Escribe el número de tu mesa para saber a dónde llevar el pedido.</p> : null}
             </div>
             <label className="field">
               <span className="field-label">Nota para la cocina <span className="opacity-60">(opcional)</span></span>
@@ -127,7 +135,9 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
             <span className="text-sm opacity-75">Total</span>
             <AnimatedMoney value={total} className="text-2xl font-semibold tabular-nums" />
           </div>
-          {canSend ? (
+          {canSend && sinMesa ? (
+            <button type="button" className="enviar" onClick={pedirMesa}><WhatsAppIcon /> Enviar pedido por WhatsApp</button>
+          ) : canSend ? (
             <a className="enviar" href={href} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Enviar pedido por WhatsApp</a>
           ) : (
             <p className="rounded-2xl bg-amber-100/80 px-4 py-3 text-sm text-amber-900">

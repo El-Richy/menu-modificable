@@ -146,3 +146,25 @@ describe('el menú cambia con el pedido armado', () => {
     expect(cambios()).toEqual(['Limonada: ahora vale $8.000 (antes $7.000).'])
   })
 })
+
+describe('comer aquí', () => {
+  it('no deja enviar sin la mesa; para recoger, sí', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await act(async () => caja.querySelector<HTMLButtonElement>('.cart-bar button')!.click())
+    expect(caja.querySelector('a.enviar')).toBeNull()
+    await tocar('Enviar pedido por WhatsApp')
+    const mesa = caja.querySelector<HTMLInputElement>('input[inputmode="numeric"]')!
+    expect(caja.querySelector('[role=alert]')?.textContent).toMatch(/número de tu mesa/)
+    expect(mesa.getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(mesa)
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(mesa, '7')
+      mesa.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(caja.querySelector('[role=alert]')).toBeNull()
+    expect(new URL(caja.querySelector<HTMLAnchorElement>('a.enviar')!.href).searchParams.get('text')).toMatch(/Para comer aquí · Mesa 7$/)
+    await act(async () => caja.querySelector<HTMLInputElement>('input[value=recoger]')!.click())
+    expect(new URL(caja.querySelector<HTMLAnchorElement>('a.enviar')!.href).searchParams.get('text')).toMatch(/Para recoger$/)
+  })
+})

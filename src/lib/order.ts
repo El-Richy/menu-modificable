@@ -126,6 +126,11 @@ export type OrderDetails = {
   note?: string
 }
 
+/** Lo que falta para enviar, o null. Sin la mesa, el restaurante no sabe a dónde llevar el pedido. */
+export function missingDetail(details: OrderDetails): 'table' | null {
+  return details.mode === 'mesa' && !details.table?.trim() ? 'table' : null
+}
+
 export function buildOrderMessage(lines: CartLine[], details: OrderDetails = {}): string {
   const greeting = details.restaurant?.trim()
     ? `Hola, ${details.restaurant.trim()}. Quiero hacer este pedido:`
