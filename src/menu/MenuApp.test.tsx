@@ -12,7 +12,7 @@ const base = {
   settings: { id: 1, restaurant_name: 'La Prueba', tagline: '', logo_url: null, whatsapp_number: '3000000000', opening_hours: '', notes: '', admin_claimed: true, menu_updated_at: '' } as Settings,
   dishes: [plato({ image_url: 'ajiaco.webp' }), plato({ id: 2, name: 'Limonada', price: 7000, is_special: false })],
 }
-// El «servidor»: las pruebas cambian lo que devuelve.
+// El «servidor»: las pruebas cambian lo que devuelve y avisan como el canal en vivo.
 const servidor = vi.hoisted(() => ({ datos: {} as Record<string, unknown>, avisar: () => {} }))
 vi.mock('@/lib/supabase', () => ({
   publicClient: () => ({
@@ -50,6 +50,10 @@ const cerrar = async () => {
   await act(async () => root.unmount())
   caja.remove()
 }
+const cambiarMenu = async (dishes: Dish[]) => {
+  poner(dishes)
+  await act(async () => { servidor.avisar(); await vi.advanceTimersByTimeAsync(300) })
+}
 const boton = (nombre: string) => {
   const b = [...caja.querySelectorAll<HTMLButtonElement>('button')].find((x) => (x.getAttribute('aria-label') ?? x.textContent)?.trim() === nombre)
   if (!b) throw new Error(`No está el botón «${nombre}»`)
@@ -57,6 +61,7 @@ const boton = (nombre: string) => {
 }
 const tocar = (nombre: string) => act(async () => boton(nombre).click())
 const barra = () => caja.querySelector('.cart-bar.is-visible')?.textContent ?? null
+const cambios = () => [...caja.querySelectorAll('.cambios li')].map((x) => x.textContent)
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -100,5 +105,44 @@ describe('doble toque', () => {
     await act(async () => vi.advanceTimersByTime(500))
     await tocar('Quitar uno de Ajiaco')
     expect(barra()).toBeNull()
+  })
+})
+
+describe('el menú cambia con el pedido armado', () => {
+  it('dice qué plato se agotó y no lo devuelve si vuelve a haber', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await tocar('Agregar Limonada')
+    await cambiarMenu([base.dishes[1]])
+    expect(cambios()).toEqual(['Quitamos Ajiaco: ya no hay.'])
+    expect(barra()).toMatch(/^1Ver pedido/)
+    await cambiarMenu(base.dishes)
+    expect(barra()).toMatch(/^1Ver pedido/)
+    expect(cambios()).toHaveLength(1)
+    await tocar('Entendido')
+    expect(cambios()).toEqual([])
+  })
+
+  it('si se agota lo único que había, el aviso queda aunque la hoja se cierre', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await act(async () => caja.querySelector<HTMLButtonElement>('.cart-bar button')!.click())
+    await cambiarMenu([base.dishes[1]])
+    expect(caja.querySelector('.sheet-root.is-open')).toBeNull()
+    expect(caja.querySelectorAll('.cambios-flota li')).toHaveLength(1)
+  })
+
+  it('avisa el precio nuevo en la hoja y al volver a abrir la página', async () => {
+    await abrir()
+    await tocar('Agregar Limonada')
+    const nuevo = [base.dishes[0], { ...base.dishes[1], price: 8000 }]
+    const guardado = localStorage.getItem('menu-carrito')!
+    await cambiarMenu(nuevo)
+    await act(async () => caja.querySelector<HTMLButtonElement>('.cart-bar button')!.click())
+    expect(caja.querySelector('.sheet-foot .cambios li')?.textContent).toBe('Limonada: ahora vale $8.000 (antes $7.000).')
+    await cerrar()
+    localStorage.setItem('menu-carrito', guardado)
+    await abrir()
+    expect(cambios()).toEqual(['Limonada: ahora vale $8.000 (antes $7.000).'])
   })
 })

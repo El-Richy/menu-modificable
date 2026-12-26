@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildOrderMessage, cartCount, cartLines, cartTotal, formatMoney, groupByCategory, isValidWhatsApp,
-  MAX_QTY, nextQty, normalizeWhatsApp, packCart, parsePrice, setQty, unpackCart, whatsAppHref, CART_MAX_AGE_MS,
+  changeText, MAX_QTY, mergeChanges, nextQty, normalizeWhatsApp, packCart, parsePrice, reviewCart, setQty, unpackCart, unpackSeen, whatsAppHref, CART_MAX_AGE_MS,
 } from './order'
 import type { Category, Dish } from './types'
 
@@ -53,6 +53,34 @@ describe('carrito', () => {
     expect(unpackCart(packed, now + CART_MAX_AGE_MS)).toEqual({})
     expect(unpackCart('{malo', now)).toEqual({})
     expect(unpackCart(JSON.stringify({ cart: { 1: 500, x: 2, 2: -1 }, savedAt: now }), now)).toEqual({ 1: MAX_QTY })
+  })
+})
+
+describe('cambios del menú con el pedido armado', () => {
+  const visto = { 1: { name: 'Ajiaco', price: 20000 }, 2: { name: 'Limonada', price: 7000 } }
+  it('sin cambios no dice nada y aprende lo que se acaba de agregar', () => {
+    const r = reviewCart({ 1: 2, 2: 1 }, { 1: visto[1] }, [dish({ id: 1, name: 'Ajiaco', price: 20000 }), dish({ id: 2, name: 'Limonada', price: 7000 })])
+    expect(r).toEqual({ cart: { 1: 2, 2: 1 }, seen: visto, changes: [] })
+  })
+  it('quita lo agotado y dice los precios que cambiaron', () => {
+    const r = reviewCart({ 1: 2, 2: 1, 9: 1 }, visto, [dish({ id: 1, name: 'Ajiaco', is_available: false }), dish({ id: 2, name: 'Limonada', price: 8000 })])
+    expect(r.cart).toEqual({ 2: 1 })
+    expect(r.changes.map(changeText)).toEqual([
+      'Quitamos Ajiaco: ya no hay.',
+      'Limonada: ahora vale $8.000 (antes $7.000).',
+      'Quitamos un plato: ya no hay.',
+    ])
+  })
+  it('junta varios cambios del mismo plato y olvida el precio que vuelve al de antes', () => {
+    const sube = [{ id: 2, name: 'Limonada', before: 7000, now: 8000 }]
+    const otra = mergeChanges(sube, [{ id: 2, name: 'Limonada', before: 8000, now: 9000 }])
+    expect(otra).toEqual([{ id: 2, name: 'Limonada', before: 7000, now: 9000 }])
+    expect(mergeChanges(otra, [{ id: 2, name: 'Limonada', before: 9000, now: 7000 }])).toEqual([])
+    expect(mergeChanges(otra, [{ id: 2, name: 'Limonada' }]).map(changeText)).toEqual(['Quitamos Limonada: ya no hay.'])
+  })
+  it('guarda lo visto junto al pedido y aguanta uno viejo o dañado', () => {
+    expect(unpackSeen(packCart({ 1: 1 }, 1, visto))).toEqual(visto)
+    for (const malo of [null, '{malo', 'null', packCart({ 1: 1 }, 1), JSON.stringify({ seen: { 1: null, 2: { name: 3 } } })]) expect(unpackSeen(malo)).toEqual({})
   })
 })
 

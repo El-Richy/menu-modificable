@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { publicClient } from '@/lib/supabase'
 import { guardar, leer } from '@/lib/almacen'
-import { cartCount, cartLines, cartTotal, groupByCategory, nextQty, packCart, setQty, unpackCart, type Cart } from '@/lib/order'
+import { cartCount, cartLines, cartTotal, groupByCategory, mergeChanges, nextQty, packCart, reviewCart, setQty, unpackCart, unpackSeen, type Cart, type CartChange } from '@/lib/order'
 import type { Category, Dish, Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { ClockIcon } from '@/ui/icons'
 import { DishCard } from './DishCard'
+import { CartChanges } from './CartChanges'
 import { CartSheet } from './CartSheet'
 import { Asomado, type AsomadoHandle } from './Asomado'
 import { flyToOrder } from './flyToOrder'
@@ -27,6 +28,8 @@ export function MenuApp() {
   const [categories, setCategories] = useState<Category[]>([])
   const [dishes, setDishes] = useState<Dish[]>([])
   const [cart, setCart] = useState<Cart>(() => unpackCart(leer(CART_KEY), Date.now()))
+  const seen = useRef(unpackSeen(leer(CART_KEY)))
+  const [changes, setChanges] = useState<CartChange[]>([])
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -68,8 +71,18 @@ export function MenuApp() {
     }
   }, [load])
 
+  // Si un plato del pedido se agota o cambia de precio, se avisa: nada desaparece en silencio.
   useEffect(() => {
-    guardar(CART_KEY, packCart(cart, Date.now()))
+    if (status !== 'ready') return
+    const r = reviewCart(cart, seen.current, dishes)
+    seen.current = r.seen
+    if (!r.changes.length) return
+    setCart(r.cart)
+    setChanges((prev) => mergeChanges(prev, r.changes))
+  }, [cart, dishes, status])
+
+  useEffect(() => {
+    guardar(CART_KEY, packCart(cart, Date.now(), seen.current))
   }, [cart])
 
   const name = settings?.restaurant_name?.trim() || 'Mi Restaurante'
@@ -219,6 +232,10 @@ export function MenuApp() {
         <footer className="pie">{settings?.tagline ? <span>{settings.tagline}</span> : null}{name} · Haz tu pedido por WhatsApp</footer>
       </div>
 
+      {changes.length > 0 && !open ? (
+        <div className={`cambios-flota ${count > 0 ? 'con-barra' : ''}`}><CartChanges changes={changes} onSeen={() => setChanges([])} /></div>
+      ) : null}
+
       <div className={`cart-bar ${count > 0 ? 'is-visible' : ''}`} aria-hidden={count === 0}>
         <Asomado ref={asomado} activo={count > 0 && !enPortada} />
         <button type="button" onClick={() => setOpen(true)} tabIndex={count === 0 ? -1 : 0}>
@@ -233,8 +250,10 @@ export function MenuApp() {
         onClose={() => setOpen(false)}
         lines={lines}
         settings={settings}
+        changes={changes}
+        onSeen={() => setChanges([])}
         onChange={change}
-        onClear={() => setCart({})}
+        onClear={() => { setCart({}); setChanges([]) }}
       />
     </div>
   )

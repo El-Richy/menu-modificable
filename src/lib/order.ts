@@ -72,6 +72,47 @@ export function cartLines(cart: Cart, dishes: Dish[]): CartLine[] {
   return lines
 }
 
+/** Lo que el cliente vio de cada plato de su pedido, para decirle si cambió. */
+export type Seen = Record<number, { name: string; price: number }>
+/** Un plato del pedido que ya no hay (sin `now`) o que cambió de precio. */
+export type CartChange = { id: number; name: string; before?: number; now?: number }
+
+/** Compara el pedido con el menú de ahora: quita lo que ya no hay y dice qué cambió. */
+export function reviewCart(cart: Cart, seen: Seen, dishes: Dish[]): { cart: Cart; seen: Seen; changes: CartChange[] } {
+  const menu = new Map(dishes.filter((d) => d.is_available).map((d) => [d.id, d]))
+  const out = { cart: {} as Cart, seen: {} as Seen, changes: [] as CartChange[] }
+  for (const [key, qty] of Object.entries(cart)) {
+    const id = Number(key)
+    const dish = menu.get(id)
+    const before = seen[id]
+    if (!dish) {
+      out.changes.push({ id, name: before?.name ?? 'un plato' })
+      continue
+    }
+    out.cart[id] = qty
+    out.seen[id] = { name: dish.name, price: dish.price }
+    if (before && before.price !== dish.price) out.changes.push({ id, name: dish.name, before: before.price, now: dish.price })
+  }
+  return out
+}
+
+/** Suma cambios a los que el cliente aún no ha visto. Si un precio vuelve al que era, deja de ser un cambio. */
+export function mergeChanges(pending: CartChange[], changes: CartChange[]): CartChange[] {
+  const out = new Map(pending.map((c) => [c.id, c]))
+  for (const c of changes) {
+    const next = { ...c, before: c.now === undefined ? undefined : out.get(c.id)?.before ?? c.before }
+    if (next.now !== undefined && next.now === next.before) out.delete(c.id)
+    else out.set(c.id, next)
+  }
+  return [...out.values()]
+}
+
+export function changeText(c: CartChange): string {
+  return c.now === undefined
+    ? `Quitamos ${c.name}: ya no hay.`
+    : `${c.name}: ahora vale ${formatMoney(c.now)} (antes ${formatMoney(c.before ?? 0)}).`
+}
+
 export const cartCount = (lines: CartLine[]) => lines.reduce((n, l) => n + l.qty, 0)
 export const cartTotal = (lines: CartLine[]) => lines.reduce((n, l) => n + l.unit * l.qty, 0)
 
@@ -124,8 +165,19 @@ export function groupByCategory(categories: Category[], dishes: Dish[]): MenuSec
   return sections.filter((s) => s.dishes.length > 0)
 }
 
-export function packCart(cart: Cart, now: number): string {
-  return JSON.stringify({ cart, savedAt: now })
+export function packCart(cart: Cart, now: number, seen: Seen = {}): string {
+  return JSON.stringify({ cart, seen, savedAt: now })
+}
+
+/** Lo que el cliente había visto de cada plato guardado; lo que no se entienda se ignora. */
+export function unpackSeen(stored: string | null): Seen {
+  const out: Seen = {}
+  try {
+    for (const [k, v] of Object.entries((JSON.parse(stored ?? '{}')?.seen ?? {}) as Record<string, { name?: unknown; price?: unknown } | null>)) {
+      if (typeof v?.name === 'string' && typeof v.price === 'number') out[Number(k)] = { name: v.name, price: v.price }
+    }
+  } catch { /* guardado dañado */ }
+  return out
 }
 
 export function unpackCart(stored: string | null, now: number): Cart {

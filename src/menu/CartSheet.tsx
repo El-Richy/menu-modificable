@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { guardar, leer } from '@/lib/almacen'
-import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, NOTE_MAX, whatsAppHref, type CartLine, type OrderMode } from '@/lib/order'
+import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, NOTE_MAX, whatsAppHref, type CartChange, type CartLine, type OrderMode } from '@/lib/order'
 import type { Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from '@/ui/icons'
+import { CartChanges } from './CartChanges'
 
 const DETAILS_KEY = 'menu-datos-cliente'
 
@@ -12,11 +13,13 @@ type Props = {
   onClose: () => void
   lines: CartLine[]
   settings: Settings | null
+  changes: CartChange[]
+  onSeen: () => void
   onChange: (id: number, delta: number) => void
   onClear: () => void
 }
 
-export function CartSheet({ open, onClose, lines, settings, onChange, onClear }: Props) {
+export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onChange, onClear }: Props) {
   const saved = (() => {
     try { return JSON.parse(leer(DETAILS_KEY) ?? '{}') ?? {} } catch { return {} }
   })()
@@ -119,6 +122,7 @@ export function CartSheet({ open, onClose, lines, settings, onChange, onClear }:
         </div>
 
         <div className="sheet-foot">
+          {open && changes.length ? <CartChanges changes={changes} onSeen={onSeen} /> : null}
           <div className="flex items-baseline justify-between px-1">
             <span className="text-sm opacity-75">Total</span>
             <AnimatedMoney value={total} className="text-2xl font-semibold tabular-nums" />
