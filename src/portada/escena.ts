@@ -10,6 +10,9 @@ const { abs, cos, max, min, PI, sin } = Math
 const RADIO = 72 // del plato, en unidades del dibujo
 const SUELO = 14
 const VUELO = 0.82 // segundos en el aire
+const REPOSO = 9000 // ms sin que pase nada hasta que el personaje se queda quieto
+const GUINO = 10000 // ms entre los ratos en que se mueve solo
+const GUINO_DURA = 1400
 
 export type Escena = ReturnType<typeof montarEscena>
 
@@ -41,7 +44,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
   let i = 0
   let arr = 0, arrV = 0, inc = 0, incV = 0 // arrastre con el dedo e inclinación del plato
   let agarrado = false
-  let vista = true, corre = false, antes = 0, cuadroId = 0, miro = 0, agito = 0
+  let vista = true, corre = false, antes = 0, cuadroId = 0, miro = 0, agito = 0, hasta = 0
   let y = window.scrollY, yAntes = y, parallax = true
   let pasoToca = 0
   let tGlobo = 0, tCola = 0
@@ -226,7 +229,9 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
     actor.paso(dt)
     ponerPlato()
     local.paso(dt)
-    corre = vista && !document.hidden && !quieto()
+    // Sin parar gastaba medio núcleo: tras un rato sin que pase nada se queda quieto, y cada tanto se mueve solo.
+    const ocupado = vuelo.t >= 0 || agarrado || actor.gesto !== null || d !== 0 || t < hasta || t - max(miro, agito) < REPOSO
+    corre = vista && !document.hidden && !quieto() && ocupado
     if (corre) cuadroId = requestAnimationFrame(cuadro)
   }
 
@@ -240,11 +245,19 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
       ponerPlato()
       return
     }
-    if (corre || !vista) return
+    arranca()
+  }
+
+  function arranca() {
+    if (corre || !vista || document.hidden || quieto()) return
     corre = true
     antes = performance.now()
     cuadroId = requestAnimationFrame(cuadro)
   }
+  const guino = window.setInterval(() => {
+    hasta = performance.now() + GUINO_DURA
+    arranca()
+  }, GUINO)
 
   // Deslizar el dedo sobre la escena cambia de plato.
   {
@@ -388,6 +401,7 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
       cancelAnimationFrame(cuadroId)
       clearTimeout(tGlobo)
       clearTimeout(tCola)
+      clearInterval(guino)
     },
   }
 }
