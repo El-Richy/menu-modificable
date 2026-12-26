@@ -140,6 +140,20 @@ describe('el menú cambia con el pedido armado', () => {
   })
 })
 
+describe('sin señal', () => {
+  it('lo dice, y carga solo cuando vuelve', async () => {
+    servidor.caido = true
+    await abrir()
+    expect(caja.textContent).toContain('No pudimos cargar el menú')
+    expect(document.title).toBe('Menú del día')
+    expect(caja.textContent).not.toContain('Mi Restaurante')
+    servidor.caido = false
+    await act(async () => { window.dispatchEvent(new Event('online')) })
+    expect(caja.textContent).toContain('Ajiaco')
+    expect(document.title).toBe('La Prueba · Menú del día')
+  })
+})
+
 describe('comer aquí', () => {
   it('no deja enviar sin la mesa; para recoger, sí', async () => {
     await abrir()

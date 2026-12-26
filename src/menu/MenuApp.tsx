@@ -46,8 +46,24 @@ export function MenuApp() {
     setDishes(menu.dishes)
     setStatus('ready')
   }, [])
+  const reintentar = useCallback(() => {
+    setStatus('loading')
+    load()
+  }, [load])
 
   useEffect(() => { load() }, [load])
+
+  // Sin menú y vuelve la señal, o la persona vuelve a la pestaña: se intenta solo.
+  useEffect(() => {
+    if (status !== 'error') return
+    const otra = () => { if (document.visibilityState === 'visible') reintentar() }
+    window.addEventListener('online', otra)
+    document.addEventListener('visibilitychange', otra)
+    return () => {
+      window.removeEventListener('online', otra)
+      document.removeEventListener('visibilitychange', otra)
+    }
+  }, [status, reintentar])
 
   // Actualización en vivo cuando el dueño cambia el menú.
   const listo = status === 'ready'
@@ -82,9 +98,9 @@ export function MenuApp() {
     guardar(CART_KEY, packCart(cart, Date.now(), seen.current))
   }, [cart])
 
-  const name = settings?.restaurant_name?.trim() || 'Mi Restaurante'
+  const name = settings?.restaurant_name?.trim() ?? ''
   useEffect(() => {
-    document.title = `${name} · Menú del día`
+    document.title = name ? `${name} · Menú del día` : 'Menú del día'
   }, [name])
 
   const sections = useMemo(() => groupByCategory(categories, dishes), [categories, dishes])
@@ -164,7 +180,7 @@ export function MenuApp() {
       <a href="#menu" className="skip-link">Saltar al menú</a>
       <Portada
         ref={portada}
-        nombre={settings ? name : ''}
+        nombre={name}
         lema={settings?.tagline}
         logo={settings?.logo_url}
         fecha={today}
@@ -196,7 +212,7 @@ export function MenuApp() {
           ) : null}
           {status === 'loading' ? <Skeleton /> : null}
           {status === 'error' ? (
-            <EmptyState title="No pudimos cargar el menú" text="Revisa tu conexión e inténtalo de nuevo." action={<button type="button" className="mas" onClick={() => load()}>Reintentar</button>} />
+            <EmptyState title="No pudimos cargar el menú" text="Revisa tu conexión e inténtalo de nuevo." action={<button type="button" className="mas" onClick={reintentar}>Reintentar</button>} />
           ) : null}
           {status === 'ready' && sections.length === 0 ? (
             <EmptyState
@@ -227,7 +243,7 @@ export function MenuApp() {
           })}
         </main>
 
-        <footer className="pie">{settings?.tagline ? <span>{settings.tagline}</span> : null}{name} · Haz tu pedido por WhatsApp</footer>
+        <footer className="pie">{settings?.tagline ? <span>{settings.tagline}</span> : null}{name ? `${name} · ` : ''}Haz tu pedido por WhatsApp</footer>
       </div>
 
       {changes.length > 0 && !open ? (
