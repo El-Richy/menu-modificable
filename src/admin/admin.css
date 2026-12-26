@@ -1,0 +1,51 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../ui";
+@source "../components";
+@import "../comun.css";
+
+/* ---------- Fondo vivo (solo gradientes radiales + translate) ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -10; overflow: hidden; background:
+  radial-gradient(120% 80% at 50% 0%, #fff8f0 0%, var(--paper) 55%, #f6e7d8 100%); }
+.blob { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; will-change: transform; }
+.blob-a { left: -18vmax; top: -20vmax; background: radial-gradient(circle at center, rgb(255 138 91 / 0.55), rgb(255 138 91 / 0) 65%); animation: drift-a 26s ease-in-out infinite alternate; }
+.blob-b { right: -22vmax; top: 8vh; background: radial-gradient(circle at center, rgb(255 201 77 / 0.55), rgb(255 201 77 / 0) 65%); animation: drift-b 32s ease-in-out infinite alternate; }
+.blob-c { left: 10vw; bottom: -30vmax; background: radial-gradient(circle at center, rgb(255 111 145 / 0.38), rgb(255 111 145 / 0) 65%); animation: drift-c 38s ease-in-out infinite alternate; }
+.blob-d { right: 5vw; bottom: -10vmax; width: 40vmax; height: 40vmax; background: radial-gradient(circle at center, rgb(120 200 150 / 0.35), rgb(120 200 150 / 0) 65%); animation: drift-a 44s ease-in-out infinite alternate-reverse; }
+@keyframes drift-a { to { transform: translate3d(12vw, 10vh, 0) scale(1.08); } }
+@keyframes drift-b { to { transform: translate3d(-14vw, 16vh, 0) scale(0.92); } }
+@keyframes drift-c { to { transform: translate3d(10vw, -14vh, 0) scale(1.1); } }
+
+/* ---------- Superficies de vidrio en CSS (paneles del administrador) ---------- */
+.glass-panel {
+  position: relative;
+  border-radius: 28px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* ---------- Botones y fotos ---------- */
+.chip-btn { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgb(255 255 255 / 0.75); border: 1px solid rgb(0 0 0 / 0.08); transition: background .2s, transform .2s var(--ease-spring); }
+.chip-btn:hover { background: white; }
+.chip-btn:active { transform: scale(0.95); }
+.chip-btn:disabled { opacity: .6; }
+.thumb { width: 72px; height: 72px; flex: none; border-radius: 18px; overflow: hidden; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: white; background: linear-gradient(135deg, #ffd7b8, #ff8f6b); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb--sm { width: 44px; height: 44px; border-radius: 14px; font-size: 18px; }
+.cat-pill { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 6px 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / 0.7); border: 1px solid rgb(0 0 0 / 0.07); }
+.cat-pill button { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; opacity: .7; }
+.cat-pill button:hover { opacity: 1; background: rgb(0 0 0 / 0.06); }
+
+/* ---------- Admin ---------- */
+.admin-header { position: sticky; top: 0; z-index: 20; background: rgb(255 250 245 / 0.6); border-bottom: 1px solid rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+.admin-tabs { display: flex; justify-content: center; overflow-x: auto; padding: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) { .blob { animation: none !important; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel { background: rgb(255 255 255 / 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -12,7 +12,7 @@ describe.each(['index.html', 'admin/index.html'])('%s', (pagina) => {
 })
 
 it('las letras del sitio están en el proyecto', () => {
-  const css = readFileSync('src/styles.css', 'utf8')
+  const css = readFileSync('src/comun.css', 'utf8')
   const archivos = [...new Set([...css.matchAll(/url\((\.\/fuentes\/[^)]+)\)/g)].map((m) => m[1]))]
   expect(archivos).toHaveLength(2)
   for (const a of archivos) expect(readFileSync(`src/${a}`).subarray(0, 4).toString()).toBe('wOF2')

@@ -6,7 +6,7 @@
 
 ## Liquid Glass UI
 
-Los archivos de `src/components/liquid-glass/` vienen de [Liquid Glass UI](https://liquidglass.onemorethink.dev) ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)), instalados con su comando oficial (`npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json`) y sin modificar. Se distribuyen bajo esta licencia:
+Los archivos de `src/components/liquid-glass/` vienen de [Liquid Glass UI](https://liquidglass.onemorethink.dev) ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)), instalados con su comando oficial (`npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json`) y sin modificar; se quitaron los diez que el panel no usa. Se distribuyen bajo esta licencia:
 
 ```
 MIT License

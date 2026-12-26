@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@/styles.css'
+import './menu.css'
 import { MenuApp } from './MenuApp'
 
 createRoot(document.getElementById('root')!).render(

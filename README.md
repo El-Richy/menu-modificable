@@ -46,7 +46,7 @@ La hoja del menú sube sobre la portada y usa su mismo color, letra y azulejo (`
 - [Vite](https://vite.dev) + React 19 + TypeScript + Tailwind CSS v4.
 - [Supabase](https://supabase.com): base de datos Postgres con RLS, autenticación, Realtime y Storage (bucket `menu-images` para fotos y logo).
 - [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: solo en el panel de administración. `GlassCard` (QR), `GlassButton` (acciones), `GlassTabs` (pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. El menú público no lo carga: redibujaba las tarjetas en cada cuadro del desplazamiento.
-- Portada en `src/portada/`: SVG y CSS, sin librerías. Se anima solo mientras está en pantalla.
+- Portada en `src/portada/`: SVG y CSS, sin librerías. Se anima solo mientras está en pantalla y se queda quieta si no pasa nada.
 - Animaciones: platos que entran rodando, el plato que salta de su foto al pedido al agregarlo, total animado y hoja del pedido deslizante. Todo respeta `prefers-reduced-motion`.
 - `qrcode` para generar el QR en el navegador.
 
