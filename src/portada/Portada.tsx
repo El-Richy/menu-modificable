@@ -45,7 +45,7 @@ export function Portada({ ref, nombre, lema, logo, fecha, platos, cargando, onAg
       <div className="marca">
         {logo ? <img src={logo} alt="" className="logo" width={44} height={44} /> : null}
         <p className="hoy">Menú de hoy, {fecha}</p>
-        <h1>{nombre}</h1>
+        <h1 className={nombre.length > 24 ? 'largo' : undefined}>{nombre}</h1>
         {lema ? <p className="lema">{lema}</p> : null}
       </div>
       <div className="escena" role="group" aria-label="Platos de hoy">

@@ -25,7 +25,7 @@
 
 /* Platos */
 .plato { position: relative; }
-.plato h3 { font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
+.plato h3 { font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 9 4 4; }
 .plato .txt p { max-width: 44ch; margin-top: 4px; font-size: 15px; line-height: 1.42; color: var(--suave); }
 .vale { display: block; margin-top: 8px; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
 .especial { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--acento); color: var(--sobre-acento); }
@@ -54,6 +54,7 @@
 .grande .txt { position: relative; z-index: 1; width: 53%; }
 .grande h3 { font-size: 26px; line-height: 1.04; }
 .grande .txt p { color: #ffffffe0; }
+@media (max-width: 359px) { .grande h3 { font-size: 23px; } }
 .grande .mas { position: relative; z-index: 1; margin-top: 14px; }
 .grande .puesto { position: absolute; right: -10px; top: 50%; width: min(46%, 240px); aspect-ratio: 1; transform: translateY(-54%); }
 .grande .dibujo img { filter: drop-shadow(0 12px 12px #0006); }

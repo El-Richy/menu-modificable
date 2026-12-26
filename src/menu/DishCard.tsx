@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { formatMoney } from '@/lib/order'
 import type { Dish } from '@/lib/types'
 import { MinusIcon, PlusIcon } from '@/ui/icons'
@@ -24,6 +24,9 @@ export function DishCard({ dish, src, dibujo, rueda, grande, qty, onChange }: Pr
   // Al agregar, el plato salta desde aquí al pedido.
   const puesto = useRef<HTMLDivElement>(null)
   const primero = useRef(-Infinity)
+  // Una foto que ya no existe deja la inicial, como si el plato no tuviera.
+  const [rota, setRota] = useState<string | null>(null)
+  const foto = src === rota ? null : src
   const add = () => {
     if (qty === 0) primero.current = performance.now()
     onChange(1, puesto.current)
@@ -41,8 +44,8 @@ export function DishCard({ dish, src, dibujo, rueda, grande, qty, onChange }: Pr
       </div>
       <div ref={puesto} className="puesto">
         <div className={`${dibujo ? 'dibujo' : 'loza'} ${rueda ? 'rueda' : 'llega'}`}>
-          {src ? (
-            <img src={src} alt="" loading="lazy" decoding="async" draggable={false} data-libre={dibujo ? '' : undefined} />
+          {foto ? (
+            <img src={foto} onError={() => setRota(foto)} alt="" loading="lazy" decoding="async" draggable={false} data-libre={dibujo ? '' : undefined} />
           ) : (
             <span className="dish-media-empty" aria-hidden>{dish.name.slice(0, 1)}</span>
           )}

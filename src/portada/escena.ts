@@ -53,13 +53,12 @@ export function montarEscena(portada: HTMLElement, alCambiar: (i: number, dir: n
     const p = platos[i]
     lanzado.hidden = !p
     if (!p) return
-    let nodo: HTMLElement
+    // La misma clase que la carta: el salto al pedido copia la inicial de aquí.
+    const inicial = Object.assign(document.createElement('span'), { className: 'dish-media-empty', textContent: p.nombre.slice(0, 1) })
+    let nodo: HTMLElement = inicial
     if (p.src) {
-      nodo = Object.assign(document.createElement('img'), { src: p.src, alt: '', draggable: false })
+      nodo = Object.assign(document.createElement('img'), { src: p.src, alt: '', draggable: false, onerror: () => nodo.replaceWith(inicial) })
       if (p.dibujo) nodo.dataset.libre = ''
-    } else {
-      // La misma clase que la carta: el salto al pedido copia la inicial de aquí.
-      nodo = Object.assign(document.createElement('span'), { className: 'dish-media-empty', textContent: p.nombre.slice(0, 1) })
     }
     cara.replaceChildren(nodo)
     lanzado.classList.toggle('servido', !p.dibujo)

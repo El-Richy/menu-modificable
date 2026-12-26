@@ -37,6 +37,9 @@
 .portada .logo { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; margin-bottom: 8px; }
 .portada .hoy { font-size: 14px; font-weight: 600; opacity: .92; }
 .portada h1 { font-size: clamp(40px, min(13.2vw, 8.4svh), 64px); letter-spacing: -.025em; margin-top: 6px; max-width: 9.5em; min-height: 1em; }
+.portada h1 { overflow-wrap: anywhere; }
+/* Con un nombre largo, letra más chica y tres líneas como mucho: el personaje no queda tapado. */
+.portada h1.largo { font-size: clamp(26px, min(8.4vw, 5.6svh), 44px); max-width: none; padding-right: 60px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .portada .lema { display: none; }
 /* Casi todos los nombres van en dos líneas en el teléfono. */
 .portada.espera h1 { min-height: 2em; }
@@ -89,6 +92,7 @@
   .portada .marca, .portada .ficha { width: 46%; }
   .portada .marca { padding-bottom: 26px; }
   .portada h1 { font-size: clamp(64px, 7.4vw, 112px); margin: 12px 0 18px; }
+  .portada h1.largo { font-size: clamp(40px, 4.6vw, 72px); padding-right: 0; }
   .portada .lema { display: block; font-size: 18px; max-width: 34ch; }
   .portada .escena { position: absolute; left: 47%; right: max(20px, calc(50vw - 620px)); top: 16px; bottom: 64px; margin: 0; }
   .portada .ficha, .portada[data-frente] .ficha { margin-top: 0; min-height: 90px; gap: 28px; }

@@ -239,6 +239,16 @@ describe('las categorías', () => {
   })
 })
 
+describe('una foto que ya no existe', () => {
+  it('deja la inicial del plato', async () => {
+    await abrir()
+    const foto = caja.querySelector<HTMLImageElement>('.plato img')!
+    await act(async () => { foto.dispatchEvent(new Event('error')) })
+    expect(caja.querySelector('.plato img')).toBeNull()
+    expect(caja.querySelector('.plato .dish-media-empty')?.textContent).toBe('A')
+  })
+})
+
 describe('sin señal', () => {
   it('lo dice, y carga solo cuando vuelve', async () => {
     servidor.caido = true
