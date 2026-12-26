@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { guardar, leer } from '@/lib/almacen'
+import { guardar, leer, visita } from '@/lib/almacen'
 import { buildOrderMessage, cartTotal, formatMoney, isValidWhatsApp, missingDetail, NOTE_MAX, whatsAppHref, type CartChange, type CartLine, type OrderMode } from '@/lib/order'
 import type { Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
@@ -7,6 +7,11 @@ import { CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from '@/ui/icons'
 import { CartChanges } from './CartChanges'
 
 const DETAILS_KEY = 'menu-datos-cliente'
+const VISITA_KEY = 'menu-visita'
+
+const leerJson = (texto: string | null) => {
+  try { return JSON.parse(texto ?? '{}') ?? {} } catch { return {} }
+}
 
 type Props = {
   open: boolean
@@ -20,13 +25,15 @@ type Props = {
 }
 
 export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onChange, onClear }: Props) {
-  const saved = (() => {
-    try { return JSON.parse(leer(DETAILS_KEY) ?? '{}') ?? {} } catch { return {} }
-  })()
+  const [saved] = useState(() => leerJson(leer(DETAILS_KEY)))
+  const [hoy] = useState(() => leerJson(visita.leer(VISITA_KEY)))
   const [name, setName] = useState<string>(saved.name ?? '')
   const [mode, setMode] = useState<OrderMode>(saved.mode === 'recoger' ? 'recoger' : 'mesa')
-  const [table, setTable] = useState('')
-  const [note, setNote] = useState('')
+  const [table, setTable] = useState<string>(hoy.table ?? '')
+  const [note, setNote] = useState<string>(hoy.note ?? '')
+  // Ya pasó a WhatsApp: al volver se pregunta si lo envió, para no mandar lo mismo dos veces.
+  const [salio, setSalio] = useState<boolean>(hoy.salio === true)
+  const [vaciar, setVaciar] = useState(false)
   const [falta, setFalta] = useState(false)
   const mesa = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -35,6 +42,22 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
   useEffect(() => {
     guardar(DETAILS_KEY, JSON.stringify({ name, mode }))
   }, [name, mode])
+  useEffect(() => {
+    visita.guardar(VISITA_KEY, JSON.stringify({ table, note, salio }))
+  }, [table, note, salio])
+  useEffect(() => {
+    if (!open) setVaciar(false)
+  }, [open])
+  // Sin nada en el pedido, lo que venga es otro.
+  useEffect(() => {
+    if (lines.length === 0 && settings) setSalio(false)
+  }, [lines.length, settings])
+
+  const otroPedido = () => {
+    setNote('')
+    setSalio(false)
+    onClear()
+  }
 
   // Foco, Escape y bloqueo de scroll mientras está abierto.
   useEffect(() => {
@@ -135,18 +158,31 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
             <span className="text-sm opacity-75">Total</span>
             <AnimatedMoney value={total} className="text-2xl font-semibold tabular-nums" />
           </div>
+          {salio ? (
+            <div className="pregunta" role="group" aria-labelledby="ya-enviado">
+              <p id="ya-enviado">¿Ya enviaste este pedido por WhatsApp?</p>
+              <button type="button" onClick={otroPedido}>Sí, empezar otro</button>
+              <button type="button" onClick={() => setSalio(false)}>Todavía no</button>
+            </div>
+          ) : null}
           {canSend && sinMesa ? (
             <button type="button" className="enviar" onClick={pedirMesa}><WhatsAppIcon /> Enviar pedido por WhatsApp</button>
           ) : canSend ? (
-            <a className="enviar" href={href} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Enviar pedido por WhatsApp</a>
+            <a className="enviar" href={href} target="_blank" rel="noopener noreferrer" onClick={() => setSalio(true)}><WhatsAppIcon /> Enviar pedido por WhatsApp</a>
           ) : (
             <p className="rounded-2xl bg-amber-100/80 px-4 py-3 text-sm text-amber-900">
               El restaurante aún no ha configurado su WhatsApp. Pide directamente al personal.
             </p>
           )}
-          <button type="button" className="mx-auto block text-sm underline-offset-4 opacity-70 hover:underline" onClick={onClear}>
-            Vaciar pedido
-          </button>
+          {vaciar ? (
+            <div className="pregunta" role="group" aria-labelledby="seguro-vaciar">
+              <p id="seguro-vaciar">¿Quitar todos los platos?</p>
+              <button type="button" onClick={otroPedido}>Sí, vaciar</button>
+              <button type="button" onClick={() => setVaciar(false)}>No</button>
+            </div>
+          ) : salio ? null : (
+            <button type="button" className="vaciar" onClick={() => setVaciar(true)}>Vaciar pedido</button>
+          )}
         </div>
       </div>
     </div>

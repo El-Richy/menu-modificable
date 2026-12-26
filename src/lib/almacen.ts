@@ -7,3 +7,13 @@ export function leer(llave: string): string | null {
 export function guardar(llave: string, valor: string): void {
   try { localStorage.setItem(llave, valor) } catch { /* sin guardar */ }
 }
+
+/** Lo que vale solo para esta visita (la mesa, la nota): sobrevive a recargar, no a cerrar la pestaña. */
+export const visita = {
+  leer(llave: string): string | null {
+    try { return sessionStorage.getItem(llave) } catch { return null }
+  },
+  guardar(llave: string, valor: string): void {
+    try { sessionStorage.setItem(llave, valor) } catch { /* sin guardar */ }
+  },
+}

@@ -52,6 +52,12 @@ const boton = (nombre: string) => {
   return b
 }
 const tocar = (nombre: string) => act(async () => boton(nombre).click())
+const verPedido = () => act(async () => caja.querySelector<HTMLButtonElement>('.cart-bar button')!.click())
+const escribir = (campo: HTMLInputElement | HTMLTextAreaElement, valor: string) => act(async () => {
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(campo), 'value')!.set!.call(campo, valor)
+  campo.dispatchEvent(new Event('input', { bubbles: true }))
+})
+const mesa = () => caja.querySelector<HTMLInputElement>('input[inputmode="numeric"]')!
 const barra = () => caja.querySelector('.cart-bar.is-visible')?.textContent ?? null
 const cambios = () => [...caja.querySelectorAll('.cambios li')].map((x) => x.textContent)
 
@@ -63,6 +69,7 @@ beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
   Element.prototype.scrollTo = () => {}
   localStorage.clear()
+  sessionStorage.clear()
   poner(base.dishes)
 })
 afterEach(async () => {
@@ -140,6 +147,88 @@ describe('el menú cambia con el pedido armado', () => {
   })
 })
 
+describe('el pedido armado', () => {
+  it('recargar conserva la mesa y la nota', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await verPedido()
+    await escribir(mesa(), '7')
+    await escribir(caja.querySelector('textarea')!, 'sin cilantro')
+    await cerrar()
+    await abrir()
+    expect(mesa().value).toBe('7')
+    expect(caja.querySelector('textarea')!.value).toBe('sin cilantro')
+  })
+
+  it('después de pasar a WhatsApp pregunta si ya se envió, y al decir que sí queda vacío', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await verPedido()
+    await escribir(mesa(), '7')
+    const enlace = caja.querySelector<HTMLAnchorElement>('a.enviar')!
+    enlace.addEventListener('click', (e) => e.preventDefault())
+    await act(async () => enlace.click())
+    expect(caja.textContent).toContain('¿Ya enviaste este pedido por WhatsApp?')
+    expect(barra()).not.toBeNull()
+    // El teléfono pudo cerrar la página mientras tanto: la pregunta sigue ahí.
+    await cerrar()
+    await abrir()
+    await verPedido()
+    await tocar('Sí, empezar otro')
+    expect(barra()).toBeNull()
+    expect(caja.textContent).not.toContain('¿Ya enviaste')
+  })
+
+  it('vaciar pide confirmarlo', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await verPedido()
+    await tocar('Vaciar pedido')
+    await tocar('No')
+    expect(barra()).not.toBeNull()
+    await tocar('Vaciar pedido')
+    await tocar('Sí, vaciar')
+    expect(barra()).toBeNull()
+  })
+
+  it('se olvida a las 12 horas de armarlo, aunque se abra la página entre tanto', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await cerrar()
+    vi.setSystemTime(Date.now() + 11 * 3600_000)
+    await abrir()
+    expect(barra()).not.toBeNull()
+    await cerrar()
+    vi.setSystemTime(Date.now() + 2 * 3600_000)
+    await abrir()
+    expect(barra()).toBeNull()
+  })
+
+  it('«Atrás» cierra la hoja y no saca del menú', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await verPedido()
+    expect(history.state).toEqual({ hoja: true })
+    await act(async () => { window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(caja.querySelector('.sheet-root.is-open')).toBeNull()
+    expect(barra()).not.toBeNull()
+  })
+})
+
+describe('las categorías', () => {
+  it('en «Otros» se marca «Otros», no la primera', async () => {
+    let ver: (e: unknown[]) => void = () => {}
+    vi.stubGlobal('IntersectionObserver', class { constructor(f: typeof ver) { ver = f } observe() {} disconnect() {} })
+    poner([base.dishes[0], plato({ id: 3, name: 'Postre', category_id: null, is_special: false })])
+    await abrir()
+    const marcada = () => caja.querySelector('.chips [aria-current]')?.textContent
+    expect(marcada()).toBe('Platos')
+    const otros = caja.querySelector('[data-section="null"]')!
+    await act(async () => ver([{ isIntersecting: true, boundingClientRect: { top: 0 }, target: otros }]))
+    expect(marcada()).toBe('Otros')
+  })
+})
+
 describe('sin señal', () => {
   it('lo dice, y carga solo cuando vuelve', async () => {
     servidor.caido = true
@@ -161,14 +250,10 @@ describe('comer aquí', () => {
     await act(async () => caja.querySelector<HTMLButtonElement>('.cart-bar button')!.click())
     expect(caja.querySelector('a.enviar')).toBeNull()
     await tocar('Enviar pedido por WhatsApp')
-    const mesa = caja.querySelector<HTMLInputElement>('input[inputmode="numeric"]')!
     expect(caja.querySelector('[role=alert]')?.textContent).toMatch(/número de tu mesa/)
-    expect(mesa.getAttribute('aria-invalid')).toBe('true')
-    expect(document.activeElement).toBe(mesa)
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(mesa, '7')
-      mesa.dispatchEvent(new Event('input', { bubbles: true }))
-    })
+    expect(mesa().getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(mesa())
+    await escribir(mesa(), '7')
     expect(caja.querySelector('[role=alert]')).toBeNull()
     expect(new URL(caja.querySelector<HTMLAnchorElement>('a.enviar')!.href).searchParams.get('text')).toMatch(/Para comer aquí · Mesa 7$/)
     await act(async () => caja.querySelector<HTMLInputElement>('input[value=recoger]')!.click())

@@ -174,6 +174,16 @@ export function packCart(cart: Cart, now: number, seen: Seen = {}): string {
   return JSON.stringify({ cart, seen, savedAt: now })
 }
 
+/** Cuándo armó el cliente el pedido guardado. Abrir la página no lo renueva: solo cambiarlo. */
+export function unpackSavedAt(stored: string | null, now: number): number {
+  try {
+    const t = JSON.parse(stored ?? 'null')?.savedAt
+    return typeof t === 'number' && t <= now ? t : now
+  } catch {
+    return now
+  }
+}
+
 /** Lo que el cliente había visto de cada plato guardado; lo que no se entienda se ignora. */
 export function unpackSeen(stored: string | null): Seen {
   const out: Seen = {}

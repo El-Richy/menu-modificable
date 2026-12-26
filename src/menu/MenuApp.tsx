@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { guardar, leer } from '@/lib/almacen'
-import { cartCount, cartLines, cartTotal, groupByCategory, mergeChanges, nextQty, packCart, reviewCart, setQty, unpackCart, unpackSeen, type Cart, type CartChange } from '@/lib/order'
+import { useAtras } from '@/lib/atras'
+import { cartCount, cartLines, cartTotal, groupByCategory, mergeChanges, nextQty, packCart, reviewCart, setQty, unpackCart, unpackSavedAt, unpackSeen, type Cart, type CartChange } from '@/lib/order'
 import type { Category, Dish, Settings } from '@/lib/types'
 import { AnimatedMoney } from '@/ui/AnimatedNumber'
 import { ClockIcon } from '@/ui/icons'
@@ -28,10 +29,15 @@ export function MenuApp() {
   const [dishes, setDishes] = useState<Dish[]>([])
   const [cart, setCart] = useState<Cart>(() => unpackCart(leer(CART_KEY), Date.now()))
   const seen = useRef(unpackSeen(leer(CART_KEY)))
+  const savedAt = useRef<number>(null)
+  savedAt.current ??= unpackSavedAt(leer(CART_KEY), Date.now())
   const [changes, setChanges] = useState<CartChange[]>([])
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(0)
-  const [active, setActive] = useState<number | null>(null)
+  // undefined: aún no se ha bajado, va la primera. null: los platos sin categoría («Otros»).
+  const [active, setActive] = useState<number | null>()
+  const cerrarHoja = useCallback(() => setOpen(false), [])
+  useAtras(open, cerrarHoja)
 
   const load = useCallback(async () => {
     let menu: Menu
@@ -95,7 +101,7 @@ export function MenuApp() {
   }, [cart, dishes, status])
 
   useEffect(() => {
-    guardar(CART_KEY, packCart(cart, Date.now(), seen.current))
+    guardar(CART_KEY, packCart(cart, savedAt.current ?? Date.now(), seen.current))
   }, [cart])
 
   const name = settings?.restaurant_name?.trim() ?? ''
@@ -113,6 +119,7 @@ export function MenuApp() {
   const [enPortada, setEnPortada] = useState(true)
 
   const change = (id: number, delta: number, photo?: HTMLElement | null) => {
+    savedAt.current = Date.now()
     setCart((c) => setQty(c, id, nextQty(c[id] ?? 0, delta)))
     if (delta <= 0) return
     const especial = dishes.some((d) => d.id === id && d.is_special)
@@ -195,7 +202,7 @@ export function MenuApp() {
           <nav className="chips" aria-label="Categorías">
             <div ref={tira}>
               {sections.map((s, i) => (
-                <button key={String(s.id)} type="button" aria-current={(active === null ? i === 0 : active === s.id) ? 'true' : undefined} onClick={() => goTo(s.id)}>
+                <button key={String(s.id)} type="button" aria-current={(active === undefined ? i === 0 : active === s.id) ? 'true' : undefined} onClick={() => goTo(s.id)}>
                   {s.name}
                 </button>
               ))}
@@ -261,7 +268,7 @@ export function MenuApp() {
 
       <CartSheet
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={cerrarHoja}
         lines={lines}
         settings={settings}
         changes={changes}
