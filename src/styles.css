@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Las letras van con el sitio: si dependen de otro servidor y ese no contesta, la página queda en blanco.
+   Cada archivo trae todos sus gruesos; se declaran solo los que usa el diseño. */
+@font-face { font-family: Fraunces; src: url(./fuentes/fraunces.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Fraunces; src: url(./fuentes/fraunces.woff2) format("woff2"); font-weight: 650; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(./fuentes/plus-jakarta-sans.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(./fuentes/plus-jakarta-sans.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(./fuentes/plus-jakarta-sans.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(./fuentes/plus-jakarta-sans.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;

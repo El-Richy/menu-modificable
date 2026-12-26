@@ -1,8 +1,8 @@
 # Avisos de terceros
 
-## Letras de la portada
+## Letras
 
-`src/portada/fuentes/` trae Gabarito, Space Grotesk y Young Serif (subconjuntos en woff2), distribuidas bajo la [SIL Open Font License 1.1](https://openfontlicense.org).
+`src/fuentes/` trae Fraunces y Plus Jakarta Sans, las del sitio, y `src/portada/fuentes/`, Gabarito, Space Grotesk y Young Serif, para la portada. Son subconjuntos en woff2, distribuidos bajo la [SIL Open Font License 1.1](https://openfontlicense.org).
 
 ## Liquid Glass UI
 
