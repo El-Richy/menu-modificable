@@ -36,6 +36,7 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
   const [vaciar, setVaciar] = useState(false)
   const [falta, setFalta] = useState(false)
   const mesa = useRef<HTMLInputElement>(null)
+  const raiz = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const lastFocus = useRef<Element | null>(null)
 
@@ -64,12 +65,16 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
     if (!open) return
     lastFocus.current = document.activeElement
     document.body.style.overflow = 'hidden'
+    // Lo que tapa la hoja queda quieto: el teclado y el lector de pantalla no se van para allá.
+    const detras = [...raiz.current!.parentElement!.children].filter((e) => e !== raiz.current && !(e as HTMLElement).inert) as HTMLElement[]
+    detras.forEach((e) => { e.inert = true })
     const t = window.setTimeout(() => panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus(), 60)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => {
       window.clearTimeout(t)
       document.body.style.overflow = ''
+      detras.forEach((e) => { e.inert = false })
       window.removeEventListener('keydown', onKey)
       ;(lastFocus.current as HTMLElement | null)?.focus?.()
     }
@@ -91,7 +96,7 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
   }
 
   return (
-    <div className={`sheet-root ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
+    <div ref={raiz} className={`sheet-root ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
       <div className="sheet-scrim" onClick={onClose} />
       <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div className="sheet-grip" aria-hidden />
@@ -107,8 +112,8 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
             {lines.map((l) => (
               <li key={l.id} className="line">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{l.name}</p>
-                  <p className="text-sm opacity-70">{formatMoney(l.unit)} c/u</p>
+                  <p className="nombre">{l.name}</p>
+                  <p className="text-sm opacity-80">{formatMoney(l.unit)} c/u</p>
                 </div>
                 <div className="stepper stepper--sm" role="group" aria-label={`Cantidad de ${l.name}`}>
                   <button type="button" onClick={() => onChange(l.id, -1)} aria-label={`Quitar uno de ${l.name}`}><MinusIcon className="size-4" /></button>
@@ -146,7 +151,7 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
               {falta && sinMesa ? <p id="falta-mesa" className="falta" role="alert">Escribe el número de tu mesa para saber a dónde llevar el pedido.</p> : null}
             </div>
             <label className="field">
-              <span className="field-label">Nota para la cocina <span className="opacity-60">(opcional)</span></span>
+              <span className="field-label">Nota para la cocina <span className="opacity-80">(opcional)</span></span>
               <textarea className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} maxLength={NOTE_MAX} placeholder="Ej.: sin cebolla, salsa aparte…" />
             </label>
           </div>
@@ -155,7 +160,7 @@ export function CartSheet({ open, onClose, lines, settings, changes, onSeen, onC
         <div className="sheet-foot">
           {open && changes.length ? <CartChanges changes={changes} onSeen={onSeen} /> : null}
           <div className="flex items-baseline justify-between px-1">
-            <span className="text-sm opacity-75">Total</span>
+            <span className="text-sm opacity-80">Total</span>
             <AnimatedMoney value={total} className="text-2xl font-semibold tabular-nums" />
           </div>
           {salio ? (

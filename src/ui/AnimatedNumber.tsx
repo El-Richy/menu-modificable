@@ -29,8 +29,10 @@ export function AnimatedMoney({ value, className }: { value: number; className?:
     return () => cancelAnimationFrame(raf)
   }, [value])
   return (
-    <span className={className} aria-live="polite">
-      {formatMoney(shown)}
+    // Lo que se oye es el total final, una vez; los pasos de la cuenta son solo para la vista.
+    <span className={className}>
+      <span aria-hidden="true">{formatMoney(shown)}</span>
+      <span className="sr-only" aria-live="polite">{formatMoney(value)}</span>
     </span>
   )
 }

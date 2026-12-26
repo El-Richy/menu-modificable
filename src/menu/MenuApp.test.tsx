@@ -204,6 +204,16 @@ describe('el pedido armado', () => {
     expect(barra()).toBeNull()
   })
 
+  it('con la hoja abierta, lo de atrás no recibe el foco', async () => {
+    await abrir()
+    await tocar('Agregar Ajiaco')
+    await verPedido()
+    expect(caja.querySelector<HTMLElement>('.carta')!.inert).toBe(true)
+    expect(caja.querySelector<HTMLElement>('.sheet-root')!.inert).toBeFalsy()
+    await tocar('Cerrar pedido')
+    expect(caja.querySelector<HTMLElement>('.carta')!.inert).toBe(false)
+  })
+
   it('«Atrás» cierra la hoja y no saca del menú', async () => {
     await abrir()
     await tocar('Agregar Ajiaco')
