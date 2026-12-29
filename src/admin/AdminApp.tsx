@@ -1,40 +1,44 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
-import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
-import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import type { Category, Dish, Settings } from '@/lib/types'
 import { publicMenuUrl } from '@/lib/supabase'
-import { Backdrop } from '@/ui/Backdrop'
+import { ESTILO_NEGOCIO, FONDO } from '@/portada/colores'
 import { errorText, supabase } from './client'
+import type { Aviso, Dice } from './cuchara'
+import { Pregunta, type Confirm, type ConfirmText } from './Hoja'
 import { Login } from './Login'
+import { Barra, Cargando, EnBarra, Puerta, Tapia } from './Marco'
 import { TodayTab } from './TodayTab'
 import { DishesTab } from './DishesTab'
 import { SettingsTab } from './SettingsTab'
 import { QrTab } from './QrTab'
 
 type Role = 'checking' | 'admin' | 'can-claim' | 'denied'
-type Tab = 'hoy' | 'platos' | 'ajustes' | 'qr'
-
-export type ConfirmText = { title: string; description?: string; action: string }
+const TABS = { hoy: 'Hoy', platos: 'Platos', ajustes: 'Ajustes', qr: 'QR' }
+type Tab = keyof typeof TABS
 
 export function AdminApp() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [role, setRole] = useState<Role>('checking')
   const [tab, setTab] = useState<Tab>('hoy')
-  const [settings, setSettings] = useState<Settings | null>(null)
+  // undefined: aún no llegan. null: no se pudieron leer.
+  const [settings, setSettings] = useState<Settings | null | undefined>(undefined)
+  const [menu, setMenu] = useState<'cargando' | 'listo' | 'error'>('cargando')
   const [categories, setCategories] = useState<Category[]>([])
   const [dishes, setDishes] = useState<Dish[]>([])
-  const [ask] = useState(() => createConfirm())
-  const [askText, setAskText] = useState<ConfirmText>({ title: '', action: '' })
+  const [aviso, setAviso] = useState<Aviso | null>(null)
+  const [pregunta, setPregunta] = useState<{ n: number; texto: ConfirmText; responder: (si: boolean) => void } | null>(null)
+  const [barra, setBarra] = useState<HTMLElement | null>(null)
+  const [reclamando, setReclamando] = useState(false)
+  const [fallo, setFallo] = useState('')
+  const papel = useRef<HTMLElement>(null)
 
-  const confirm = useCallback(
-    (text: ConfirmText) => {
-      setAskText(text)
-      return ask()
-    },
-    [ask],
-  )
+  const dice = useCallback<Dice>((texto, gesto = 'feliz') => setAviso({ texto, gesto }), [])
+  const confirm = useCallback<Confirm>((texto) => new Promise((responder) => setPregunta((p) => ({ n: (p?.n ?? 0) + 1, texto, responder }))), [])
+
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', FONDO)
+  }, [])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -44,7 +48,7 @@ export function AdminApp() {
 
   const loadSettings = useCallback(async () => {
     const { data } = await supabase.from('settings').select('*').eq('id', 1).maybeSingle()
-    if (data) setSettings(data as Settings)
+    setSettings((antes) => (data as Settings | null) ?? antes ?? null)
     return data as Settings | null
   }, [])
 
@@ -54,17 +58,20 @@ export function AdminApp() {
       supabase.from('dishes').select('*').order('sort_order').order('id'),
     ])
     if (c.error || d.error) {
-      toast.error('No se pudo cargar el menú', { description: errorText(c.error ?? d.error) })
+      dice(`No se pudo cargar el menú: ${errorText(c.error ?? d.error)}`, 'niega')
+      setMenu((antes) => (antes === 'listo' ? antes : 'error'))
       return
     }
     setCategories(c.data as Category[])
     setDishes(d.data as Dish[])
-  }, [])
+    setMenu('listo')
+  }, [dice])
 
   // ¿Esta cuenta es administradora?
   useEffect(() => {
     if (!session) {
       setRole('checking')
+      setAviso(null)
       loadSettings()
       return
     }
@@ -86,102 +93,113 @@ export function AdminApp() {
   }, [session, loadSettings, loadMenu])
 
   const claim = async () => {
-    if (!session) return
+    if (!session || reclamando) return
+    setReclamando(true)
+    setFallo('')
     const { error } = await supabase.from('admins').insert({ user_id: session.user.id })
+    setReclamando(false)
     if (error) {
-      toast.error('No se pudo reclamar la administración', { description: errorText(error) })
+      setFallo(`No se pudo reclamar la administración: ${errorText(error)}`)
       setRole('denied')
       return
     }
-    toast.success('¡Listo! Ahora eres el administrador.')
+    dice('¡Listo! Ahora eres el administrador.')
     setRole('admin')
     loadSettings()
     loadMenu()
   }
 
-  const signOut = () => supabase.auth.signOut()
+  const signOut = () => {
+    setFallo('')
+    supabase.auth.signOut()
+  }
+
+  // Al cambiar de pestaña con la página abajo, se vuelve al comienzo de la hoja.
+  useLayoutEffect(() => {
+    if (!papel.current) return
+    const y = papel.current.getBoundingClientRect().top + window.scrollY
+    if (window.scrollY > y) window.scrollTo(0, y)
+  }, [tab])
+
+  const nombre = settings === undefined ? '' : settings?.restaurant_name || 'Mi Restaurante'
 
   let body: React.ReactNode
-  if (session === undefined) body = <p className="mt-20 text-center opacity-70">Cargando…</p>
-  else if (!session) body = <Login adminClaimed={settings?.admin_claimed ?? true} />
-  else if (role === 'checking') body = <p className="mt-20 text-center opacity-70">Revisando permisos…</p>
+  if (session === undefined) body = <Cargando nombre={nombre} />
+  else if (!session) body = <Login adminClaimed={settings?.admin_claimed ?? true} nombre={nombre} />
   else if (role === 'can-claim')
     body = (
-      <CenterCard title="Reclama la administración" text={`Aún no hay administrador. ¿Quieres que ${session.user.email} sea el administrador del menú? Solo la primera cuenta puede hacerlo.`}>
-        <GlassButton material="tinted" className="bg-[#c2410c] text-white" onClick={claim}>Ser administrador</GlassButton>
-        <button type="button" className="text-sm underline-offset-4 opacity-70 hover:underline" onClick={signOut}>Cerrar sesión</button>
-      </CenterCard>
+      <Puerta nombre={nombre}>
+        <div className="entrada">
+          <h2>Reclama la administración</h2>
+          <p>Aún no hay administrador. ¿Quieres que {session.user.email} sea el administrador del menú? Solo la primera cuenta puede hacerlo.</p>
+          <button type="button" className="boton" onClick={claim} aria-disabled={reclamando}>{reclamando ? 'Un momento…' : 'Ser administrador'}</button>
+          <button type="button" className="enlace" onClick={signOut}>Cerrar sesión</button>
+        </div>
+      </Puerta>
     )
   else if (role === 'denied')
     body = (
-      <CenterCard title="Esta cuenta no tiene permisos" text={`${session.user.email} no es administradora de este menú. Entra con la cuenta del dueño.`}>
-        <GlassButton onClick={signOut}>Cerrar sesión</GlassButton>
-      </CenterCard>
+      <Puerta nombre={nombre}>
+        <div className="entrada">
+          <h2>Esta cuenta no tiene permisos</h2>
+          <p>{session.user.email} no es administradora de este menú. Entra con la cuenta del dueño.</p>
+          {fallo ? <p className="nota mal" role="alert">{fallo}</p> : null}
+          <button type="button" className="boton quieto" onClick={signOut}>Cerrar sesión</button>
+        </div>
+      </Puerta>
     )
-  else
+  else if (role === 'checking' || menu === 'cargando') body = <Cargando nombre={nombre} />
+  else {
+    // Las cuatro quedan montadas: lo que se está escribiendo en una no se pierde al mirar otra.
+    const en = (t: Tab) => (tab === t ? barra : null)
+    const sinMenu = (t: Tab) => <Reintentar que="el menú" onClick={loadMenu} barra={en(t)} />
+    const vistas: Record<Tab, React.ReactNode> = {
+      hoy: menu === 'error' ? sinMenu('hoy') : <TodayTab categories={categories} dishes={dishes} setDishes={setDishes} reload={loadMenu} confirm={confirm} dice={dice} barra={en('hoy')} />,
+      platos: menu === 'error' ? sinMenu('platos') : <DishesTab categories={categories} dishes={dishes} reload={loadMenu} confirm={confirm} dice={dice} barra={en('platos')} />,
+      ajustes: settings ? <SettingsTab settings={settings} onSaved={setSettings} dice={dice} barra={en('ajustes')} /> : <Reintentar que="los ajustes" onClick={loadSettings} barra={en('ajustes')} />,
+      qr: <QrTab url={publicMenuUrl()} name={nombre} dice={dice} barra={en('qr')} />,
+    }
     body = (
       <>
-        <div className="admin-tabs">
-          <GlassTabs
-            aria-label="Secciones del panel"
-            value={tab}
-            onValueChange={(v) => setTab(v as Tab)}
-            options={[
-              { value: 'hoy', label: 'Hoy' },
-              { value: 'platos', label: 'Platos' },
-              { value: 'ajustes', label: 'Ajustes' },
-              { value: 'qr', label: 'QR' },
-            ]}
-          />
-        </div>
-        <div key={tab} className="fade-up mt-5">
-          {tab === 'hoy' ? <TodayTab categories={categories} dishes={dishes} setDishes={setDishes} reload={loadMenu} confirm={confirm} /> : null}
-          {tab === 'platos' ? <DishesTab categories={categories} dishes={dishes} reload={loadMenu} confirm={confirm} /> : null}
-          {tab === 'ajustes' && settings ? <SettingsTab settings={settings} onSaved={setSettings} /> : null}
-          {tab === 'qr' ? <QrTab url={publicMenuUrl()} name={settings?.restaurant_name ?? 'Mi Restaurante'} /> : null}
-        </div>
+        <Tapia nombre={nombre}>
+          <nav aria-label="Atajos">
+            <a className="claro" href={publicMenuUrl()} target="_blank" rel="noopener">Ver menú</a>
+            <button type="button" className="claro" onClick={signOut}>Salir</button>
+          </nav>
+        </Tapia>
+        <main className="papel" ref={papel}>
+          <nav className="tabs" aria-label="Secciones">
+            <div className="ancho">
+              {(Object.keys(TABS) as Tab[]).map((t) => (
+                <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{TABS[t]}</button>
+              ))}
+            </div>
+          </nav>
+          {(Object.keys(TABS) as Tab[]).map((t) => (
+            <div key={t} className="ancho vista" hidden={tab !== t}>{vistas[t]}</div>
+          ))}
+        </main>
+        <Barra aviso={aviso} dentro={setBarra} />
       </>
     )
+  }
 
   return (
-    <>
-      <Backdrop />
-      <GlassToaster />
-      <GlassDialog alert controller={ask.controller}>
-        <GlassDialogContent>
-          <GlassDialogTitle>{askText.title}</GlassDialogTitle>
-          {askText.description ? <GlassDialogDescription>{askText.description}</GlassDialogDescription> : null}
-          <GlassDialogFooter>
-            <GlassDialogClose>Cancelar</GlassDialogClose>
-            <GlassDialogClose variant="solid" value="confirm">{askText.action}</GlassDialogClose>
-          </GlassDialogFooter>
-        </GlassDialogContent>
-      </GlassDialog>
-      <header className="admin-header">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p className="eyebrow">Panel de administración</p>
-            <h1 className="truncate text-lg font-semibold">{settings?.restaurant_name || 'Mi Restaurante'}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <GlassButton asChild size="sm">
-              <a href={publicMenuUrl()} target="_blank" rel="noopener">Ver menú</a>
-            </GlassButton>
-            {session ? <GlassButton size="sm" onClick={signOut}>Salir</GlassButton> : null}
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-4xl px-4 pt-4 pb-24 sm:px-6">{body}</main>
-    </>
+    <div style={ESTILO_NEGOCIO}>
+      {body}
+      {pregunta ? <Pregunta key={pregunta.n} texto={pregunta.texto} responder={pregunta.responder} alCerrar={() => setPregunta((p) => (p === pregunta ? null : p))} /> : null}
+    </div>
   )
 }
 
-function CenterCard({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+function Reintentar({ que, onClick, barra }: { que: string; onClick: () => unknown; barra: HTMLElement | null }) {
   return (
-    <div className="glass-panel fade-up mx-auto mt-12 max-w-md p-7 text-center">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="mt-2 text-sm opacity-75">{text}</p>
-      <div className="mt-6 flex flex-col items-center gap-3">{children}</div>
-    </div>
+    <>
+      <p className="vacio">No pudimos cargar {que}. Revisa tu conexión e inténtalo de nuevo.</p>
+      <EnBarra barra={barra}>
+        <p>Falta {que}</p>
+        <button type="button" className="boton" onClick={onClick}>Reintentar</button>
+      </EnBarra>
+    </>
   )
 }

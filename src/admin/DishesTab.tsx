@@ -1,19 +1,23 @@
-import { useState } from 'react'
-import { GlassButton } from '@/components/liquid-glass'
-import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { useRef, useState } from 'react'
 import { formatMoney, groupByCategory, parsePrice } from '@/lib/order'
 import type { Category, Dish } from '@/lib/types'
 import { EditIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { errorText, supabase } from './client'
+import type { Dice } from './cuchara'
+import { Hoja, type Confirm, type HojaHandle } from './Hoja'
+import { FlechaIcon } from './iconos'
 import { ImageField } from './ImageField'
-import type { ConfirmText } from './AdminApp'
+import { EnBarra, Titulo } from './Marco'
+import { Especial, Interruptor, Loza, plural } from './Plato'
 
 type Props = {
   categories: Category[]
   dishes: Dish[]
   reload: () => Promise<void>
-  confirm: (t: ConfirmText) => Promise<boolean>
+  confirm: Confirm
+  dice: Dice
+  /** La barra de abajo, si esta pestaña está a la vista. */
+  barra: HTMLElement | null
 }
 
 type Draft = {
@@ -30,17 +34,17 @@ type Draft = {
 
 const emptyDraft = (categoryId = ''): Draft => ({ name: '', description: '', price: '', category_id: categoryId, image_url: '', sort_order: '0', is_available: true, is_special: false })
 
-export function DishesTab({ categories, dishes, reload, confirm }: Props) {
-  const [draft, setDraft] = useState<Draft | null>(null)
+export function DishesTab({ categories, dishes, reload, confirm, dice, barra }: Props) {
+  const [editando, setEditando] = useState<Draft | null>(null)
   const sections = groupByCategory(categories, dishes)
   const examples = dishes.filter((d) => d.is_example).length + categories.filter((c) => c.is_example).length
 
   const edit = (d: Dish) =>
-    setDraft({
+    setEditando({
       id: d.id,
       name: d.name,
       description: d.description,
-      price: String(d.price),
+      price: formatMoney(d.price),
       category_id: d.category_id ? String(d.category_id) : '',
       image_url: d.image_url ?? '',
       sort_order: String(d.sort_order),
@@ -48,143 +52,163 @@ export function DishesTab({ categories, dishes, reload, confirm }: Props) {
       is_special: d.is_special,
     })
 
-  const remove = async (d: Dish) => {
-    if (!(await confirm({ title: `¿Borrar «${d.name}»?`, description: 'Se borra del catálogo. Si solo no lo hay hoy, mejor apágalo en «Hoy».', action: 'Borrar' }))) return
-    const { error } = await supabase.from('dishes').delete().eq('id', d.id)
-    if (error) return toast.error('No se pudo borrar', { description: errorText(error) })
-    toast.success('Plato borrado')
-    reload()
-  }
-
   const removeExamples = async () => {
-    if (!(await confirm({ title: '¿Borrar los datos de ejemplo?', description: 'Se borran los platos y categorías marcados como ejemplo.', action: 'Borrar ejemplos' }))) return
+    if (!(await confirm({ title: '¿Borrar los datos de ejemplo?', description: 'Se borran los platos y categorías marcados como ejemplo.', action: 'Borrar ejemplos', peligro: true }))) return
     const a = await supabase.from('dishes').delete().eq('is_example', true)
     const b = await supabase.from('categories').delete().eq('is_example', true)
-    if (a.error || b.error) return toast.error('No se pudo', { description: errorText(a.error ?? b.error) })
-    toast.success('Ejemplos borrados')
+    if (a.error || b.error) return dice(`No se pudo: ${errorText(a.error ?? b.error)}`, 'niega')
+    dice('Ejemplos borrados')
     reload()
   }
 
   return (
-    <div className="space-y-5">
+    <>
       {examples > 0 ? (
-        <div className="glass-panel flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="text-sm">Tienes datos de ejemplo para que veas cómo luce. Bórralos cuando cargues los tuyos.</p>
-          <GlassButton size="sm" onClick={removeExamples}>Borrar ejemplos</GlassButton>
+        <div className="ejemplos">
+          <p>Tienes datos de ejemplo para que veas cómo luce. Bórralos cuando cargues los tuyos.</p>
+          <button type="button" className="rojo" onClick={removeExamples}>Borrar ejemplos</button>
         </div>
       ) : null}
 
-      <CategoriesPanel categories={categories} reload={reload} confirm={confirm} />
+      <CategoriesPanel categories={categories} reload={reload} confirm={confirm} dice={dice} />
 
-      {draft ? (
-        <DishEditor draft={draft} setDraft={setDraft} categories={categories} onSaved={() => { setDraft(null); reload() }} />
-      ) : (
-        <div className="flex justify-end">
-          <GlassButton material="tinted" className="bg-[#c2410c] text-white" icon={<PlusIcon />} iconPosition="start" onClick={() => setDraft(emptyDraft(categories[0] ? String(categories[0].id) : ''))}>
-            Nuevo plato
-          </GlassButton>
-        </div>
-      )}
-
-      <div className="glass-panel p-5">
-        <p className="eyebrow">Catálogo ({dishes.length})</p>
-        {dishes.length === 0 ? <p className="mt-3 text-sm opacity-75">Aún no hay platos.</p> : null}
+      <div className="grupos">
+        {dishes.length === 0 ? <p className="vacio">Todavía no hay platos. Crea el primero con «Nuevo plato».</p> : null}
         {sections.map((s) => (
-          <section key={String(s.id)} className="mt-4">
-            <h3 className="mb-2 text-sm font-semibold tracking-wide uppercase opacity-70">{s.name}</h3>
-            <ul className="divide-y divide-black/5" role="list">
+          <section key={String(s.id)} className="grupo">
+            <Titulo nota={plural(s.dishes.length, 'plato', 'platos')}>{s.name}</Titulo>
+            <ul role="list">
               {s.dishes.map((d) => (
-                <li key={d.id} className="flex items-center gap-3 py-2.5">
-                  <div className="thumb thumb--sm">{d.image_url ? <img src={d.image_url} alt="" /> : <span aria-hidden>{d.name.slice(0, 1)}</span>}</div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{d.name}</p>
-                    <p className="text-sm opacity-65">
-                      {formatMoney(d.price)} · {d.is_available ? 'Visible hoy' : 'Oculto hoy'}
-                      {d.is_special ? ' · Especial' : ''}
-                    </p>
-                  </div>
-                  <button type="button" className="icon-btn" onClick={() => edit(d)} aria-label={`Editar ${d.name}`}><EditIcon /></button>
-                  <button type="button" className="icon-btn" onClick={() => remove(d)} aria-label={`Borrar ${d.name}`}><TrashIcon /></button>
+                <li key={d.id}>
+                  <button type="button" className="plato" onClick={() => edit(d)}>
+                    <Loza nombre={d.name} foto={d.image_url} />
+                    <span><b>{d.name}</b><small>{formatMoney(d.price)}<span>{d.is_available ? 'Visible hoy' : 'Oculto hoy'}</span>{d.is_special ? <Especial /> : null}</small></span>
+                    <span className="lapiz"><EditIcon className="i" /><span className="solo-lector">Editar</span></span>
+                  </button>
                 </li>
               ))}
             </ul>
           </section>
         ))}
       </div>
-    </div>
+
+      <EnBarra barra={barra}>
+        <p>{plural(dishes.length, 'plato', 'platos')}</p>
+        <button type="button" className="boton" onClick={() => setEditando(emptyDraft(categories[0] ? String(categories[0].id) : ''))}><PlusIcon className="i" />Nuevo plato</button>
+      </EnBarra>
+      {editando ? <DishEditor inicial={editando} categories={categories} reload={reload} confirm={confirm} dice={dice} alCerrar={() => setEditando(null)} /> : null}
+    </>
   )
 }
 
-function DishEditor({ draft, setDraft, categories, onSaved }: { draft: Draft; setDraft: (d: Draft | null) => void; categories: Category[]; onSaved: () => void }) {
+function DishEditor({ inicial, categories, reload, confirm, dice, alCerrar }: { inicial: Draft; categories: Category[]; reload: () => Promise<void>; confirm: Confirm; dice: Dice; alCerrar: () => void }) {
+  const hoja = useRef<HojaHandle>(null)
+  const nombre = useRef<HTMLInputElement>(null)
+  const precio = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState(inicial)
   const [busy, setBusy] = useState(false)
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v })
+  const [subiendo, setSubiendo] = useState(false)
+  const [falta, setFalta] = useState('')
+  const [reclama, setReclama] = useState(false)
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }))
+  const price = parsePrice(draft.price)
+
+  // Lo que falla se dice en la hoja y también en la barra, por si la hoja ya se cerró.
+  const fallo = (texto: string) => {
+    setFalta(texto)
+    dice(texto, 'niega')
+  }
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
-    const price = parsePrice(draft.price)
-    if (!draft.name.trim() || price == null) return toast.warning('Escribe el nombre y el precio')
+    if (busy || subiendo) return
+    if (!draft.name.trim() || price == null) {
+      setFalta('Escribe el nombre y el precio')
+      setReclama(true)
+      ;(draft.name.trim() ? precio : nombre).current?.focus()
+      return
+    }
+    const foto = draft.image_url.trim()
+    if (foto && foto !== inicial.image_url && !foto.startsWith('https://')) return setFalta('El enlace de la foto debe empezar por https://')
+    setFalta('')
     setBusy(true)
     const row = {
       name: draft.name.trim(),
       description: draft.description.trim(),
       price,
       category_id: draft.category_id ? Number(draft.category_id) : null,
-      image_url: draft.image_url.trim() || null,
+      image_url: foto || null,
       sort_order: Number(draft.sort_order) || 0,
       is_available: draft.is_available,
       is_special: draft.is_special,
     }
     const { error } = draft.id ? await supabase.from('dishes').update(row).eq('id', draft.id) : await supabase.from('dishes').insert(row)
     setBusy(false)
-    if (error) return toast.error('No se pudo guardar', { description: errorText(error) })
-    toast.success(draft.id ? 'Plato actualizado' : 'Plato creado')
-    onSaved()
+    if (error) return fallo(`No se pudo guardar: ${errorText(error)}`)
+    hoja.current?.cerrar()
+    dice(draft.id ? 'Plato actualizado' : 'Plato creado')
+    reload()
+  }
+
+  const remove = async () => {
+    if (!(await confirm({ title: `¿Borrar «${inicial.name}»?`, description: 'Se borra del catálogo. Si solo no lo hay hoy, mejor apágalo en «Hoy».', action: 'Borrar', peligro: true }))) return
+    const { error } = await supabase.from('dishes').delete().eq('id', inicial.id!)
+    if (error) return fallo(`No se pudo borrar: ${errorText(error)}`)
+    hoja.current?.cerrar()
+    dice('Plato borrado', 'resignada')
+    reload()
   }
 
   return (
-    <form onSubmit={save} className="glass-panel fade-up space-y-4 p-5">
-      <p className="eyebrow">{draft.id ? 'Editar plato' : 'Nuevo plato'}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="field">
-          <span className="field-label">Nombre</span>
-          <input className="input" required maxLength={80} value={draft.name} onChange={(e) => set('name', e.target.value)} />
+    <Hoja
+      ref={hoja}
+      titulo={draft.id ? 'Editar plato' : 'Nuevo plato'}
+      onSubmit={save}
+      alCerrar={alCerrar}
+      falta={falta}
+      pie={
+        <>
+          {draft.id ? <button type="button" className="rojo" onClick={remove}>Borrar</button> : null}
+          <button type="button" className="boton quieto" onClick={() => hoja.current?.cerrar()}>Cancelar</button>
+          <button className="boton" aria-disabled={busy || subiendo}>{busy ? 'Guardando…' : subiendo ? 'Subiendo foto…' : 'Guardar'}</button>
+        </>
+      }
+    >
+      <label className="campo">
+        <span>Nombre</span>
+        <input ref={nombre} className="input" maxLength={80} autoComplete="off" value={draft.name} onChange={(e) => set('name', e.target.value)} aria-invalid={reclama && !draft.name.trim()} />
+      </label>
+      <div className="dos">
+        <label className="campo">
+          <span>Precio <small>(COP)</small></span>
+          <input ref={precio} className="input" inputMode="numeric" autoComplete="off" value={draft.price} onChange={(e) => set('price', e.target.value)} onBlur={() => { if (price != null) set('price', formatMoney(price)) }} placeholder="$18.000" aria-invalid={reclama && price == null} />
         </label>
-        <label className="field">
-          <span className="field-label">Precio (COP)</span>
-          <input className="input" required inputMode="numeric" value={draft.price} onChange={(e) => set('price', e.target.value)} placeholder="$18.000" />
+        <label className="campo">
+          <span>Orden <small>(menor primero)</small></span>
+          <input className="input" type="number" inputMode="numeric" value={draft.sort_order} onChange={(e) => set('sort_order', e.target.value)} />
         </label>
-        <label className="field sm:col-span-2">
-          <span className="field-label">Descripción <span className="opacity-60">(opcional)</span></span>
-          <textarea className="input min-h-20" maxLength={300} value={draft.description} onChange={(e) => set('description', e.target.value)} />
-        </label>
-        <label className="field">
-          <span className="field-label">Categoría</span>
-          <select className="input" value={draft.category_id} onChange={(e) => set('category_id', e.target.value)}>
-            <option value="">Sin categoría</option>
-            {categories.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="field-label">Orden <span className="opacity-60">(menor sale primero)</span></span>
-          <input className="input" type="number" value={draft.sort_order} onChange={(e) => set('sort_order', e.target.value)} />
-        </label>
-        <div className="sm:col-span-2">
-          <ImageField label="Foto (opcional)" folder="platos" value={draft.image_url} onChange={(v) => set('image_url', v)} />
-        </div>
       </div>
-      <div className="flex flex-wrap gap-6">
-        <Checkbox label="Visible hoy" checked={draft.is_available} onChange={(v) => set('is_available', v)} color="#16a34a" />
-        <Checkbox label="Especial del día" checked={draft.is_special} onChange={(v) => set('is_special', v)} color="#c2410c" />
+      <label className="campo">
+        <span>Categoría</span>
+        <select className="input" value={draft.category_id} onChange={(e) => set('category_id', e.target.value)}>
+          <option value="">Sin categoría</option>
+          {categories.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+        </select>
+      </label>
+      <label className="campo">
+        <span>Descripción <small>(opcional)</small></span>
+        <textarea className="input" maxLength={300} value={draft.description} onChange={(e) => set('description', e.target.value)} />
+      </label>
+      <ImageField que="foto" folder="platos" value={draft.image_url} onChange={(v) => set('image_url', v)} busy={subiendo} setBusy={setSubiendo} onError={fallo} vista={<Loza nombre={draft.name} foto={draft.image_url.trim()} />} />
+      <div>
+        <label className="opcion">Visible hoy<Interruptor checked={draft.is_available} onChange={(e) => set('is_available', e.target.checked)} /></label>
+        <label className="opcion">Especial del día<Interruptor checked={draft.is_special} onChange={(e) => set('is_special', e.target.checked)} /></label>
       </div>
-      <div className="flex justify-end gap-2">
-        <GlassButton type="button" onClick={() => setDraft(null)}>Cancelar</GlassButton>
-        <GlassButton type="submit" material="tinted" className="bg-[#c2410c] text-white" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</GlassButton>
-      </div>
-    </form>
+    </Hoja>
   )
 }
 
-function CategoriesPanel({ categories, reload, confirm }: { categories: Category[]; reload: () => Promise<void>; confirm: Props['confirm'] }) {
+function CategoriesPanel({ categories, reload, confirm, dice }: { categories: Category[]; reload: () => Promise<void>; confirm: Confirm; dice: Dice }) {
   const [name, setName] = useState('')
   const [editing, setEditing] = useState<{ id: number; name: string; sort: string } | null>(null)
 
@@ -193,49 +217,57 @@ function CategoriesPanel({ categories, reload, confirm }: { categories: Category
     if (!name.trim()) return
     const sort = Math.max(0, ...categories.map((c) => c.sort_order)) + 1
     const { error } = await supabase.from('categories').insert({ name: name.trim(), sort_order: sort })
-    if (error) return toast.error('No se pudo crear', { description: errorText(error) })
+    if (error) return dice(`No se pudo crear: ${errorText(error)}`, 'niega')
+    dice(`Categoría «${name.trim()}» lista`)
     setName('')
     reload()
   }
-  const save = async () => {
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
     if (!editing || !editing.name.trim()) return
     const { error } = await supabase.from('categories').update({ name: editing.name.trim(), sort_order: Number(editing.sort) || 0 }).eq('id', editing.id)
-    if (error) return toast.error('No se pudo guardar', { description: errorText(error) })
+    if (error) return dice(`No se pudo guardar: ${errorText(error)}`, 'niega')
+    dice('Categoría guardada')
     setEditing(null)
     reload()
   }
   const remove = async (c: Category) => {
-    if (!(await confirm({ title: `¿Borrar la categoría «${c.name}»?`, description: 'Sus platos no se borran: quedan en «Otros».', action: 'Borrar' }))) return
+    if (!(await confirm({ title: `¿Borrar la categoría «${c.name}»?`, description: 'Sus platos no se borran: quedan en «Otros».', action: 'Borrar', peligro: true }))) return
     const { error } = await supabase.from('categories').delete().eq('id', c.id)
-    if (error) return toast.error('No se pudo borrar', { description: errorText(error) })
+    if (error) return dice(`No se pudo borrar: ${errorText(error)}`, 'niega')
+    dice('Categoría borrada', 'resignada')
     reload()
   }
 
   return (
-    <div className="glass-panel p-5">
-      <p className="eyebrow">Categorías</p>
-      <ul className="mt-2 flex flex-wrap gap-2" role="list">
-        {categories.map((c) =>
-          editing?.id === c.id ? (
-            <li key={c.id} className="flex flex-wrap items-center gap-2">
-              <input className="input w-40" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Nombre de la categoría" />
-              <input className="input w-20" type="number" value={editing.sort} onChange={(e) => setEditing({ ...editing, sort: e.target.value })} aria-label="Orden" />
-              <button type="button" className="chip-btn" onClick={save}>Guardar</button>
-              <button type="button" className="chip-btn" onClick={() => setEditing(null)}>Cancelar</button>
-            </li>
-          ) : (
-            <li key={c.id} className="cat-pill">
-              <span>{c.name}</span>
-              <button type="button" onClick={() => setEditing({ id: c.id, name: c.name, sort: String(c.sort_order) })} aria-label={`Editar ${c.name}`}><EditIcon className="size-3.5" /></button>
-              <button type="button" onClick={() => remove(c)} aria-label={`Borrar ${c.name}`}><TrashIcon className="size-3.5" /></button>
-            </li>
-          ),
-        )}
-      </ul>
-      <form onSubmit={add} className="mt-3 flex gap-2">
-        <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Nueva categoría (ej.: Postres)" aria-label="Nueva categoría" />
-        <GlassButton type="submit" size="md">Agregar</GlassButton>
-      </form>
-    </div>
+    <details className="cats">
+      <summary>Categorías<span>{categories.length}<FlechaIcon /></span></summary>
+      <div>
+        <ul role="list">
+          {categories.map((c) =>
+            editing?.id === c.id ? (
+              <li key={c.id}>
+                <form onSubmit={save}>
+                  <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Nombre de la categoría" maxLength={60} required autoFocus />
+                  <input className="input" type="number" inputMode="numeric" value={editing.sort} onChange={(e) => setEditing({ ...editing, sort: e.target.value })} aria-label="Orden" />
+                  <button className="boton">Guardar</button>
+                  <button type="button" className="boton quieto" onClick={() => setEditing(null)}>Cancelar</button>
+                </form>
+              </li>
+            ) : (
+              <li key={c.id}>
+                <span>{c.name}</span>
+                <button type="button" className="redondo" onClick={() => setEditing({ id: c.id, name: c.name, sort: String(c.sort_order) })} aria-label={`Editar ${c.name}`}><EditIcon className="i" /></button>
+                <button type="button" className="redondo" onClick={() => remove(c)} aria-label={`Borrar ${c.name}`}><TrashIcon className="i" /></button>
+              </li>
+            ),
+          )}
+        </ul>
+        <form className="nueva" onSubmit={add}>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Nueva categoría (ej.: Postres)" aria-label="Nueva categoría" required />
+          <button className="boton quieto">Agregar</button>
+        </form>
+      </div>
+    </details>
   )
 }

@@ -1,39 +1,50 @@
-import { useRef, useState } from 'react'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { useRef, type ReactNode } from 'react'
 import { errorText, uploadImage } from './client'
+import { FotoIcon } from './iconos'
+
+type Props = {
+  value: string
+  onChange: (v: string) => void
+  folder: 'platos' | 'logo'
+  /** Cómo se llama lo que se sube: «foto» o «logo». */
+  que: 'foto' | 'logo'
+  busy: boolean
+  setBusy: (b: boolean) => void
+  onError: (texto: string) => void
+  /** Cómo va quedando, a la izquierda. */
+  vista?: ReactNode
+}
 
 /** Foto: subir desde el celular o pegar un enlace. */
-export function ImageField({ value, onChange, folder, label }: { value: string; onChange: (v: string) => void; folder: 'platos' | 'logo'; label: string }) {
+export function ImageField({ value, onChange, folder, que, busy, setBusy, onError, vista }: Props) {
   const input = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
   const pick = async (file?: File) => {
     if (!file) return
     setBusy(true)
     try {
       onChange(await uploadImage(file, folder))
     } catch (e) {
-      toast.error('No se pudo subir la imagen', { description: errorText(e) })
+      onError(`No se pudo subir la imagen: ${errorText(e)}`)
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ''
     }
   }
   return (
-    <div className="field">
-      <span className="field-label">{label}</span>
-      <div className="flex items-center gap-3">
-        <div className="thumb">{value ? <img src={value} alt="" /> : <span aria-hidden>📷</span>}</div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="chip-btn" onClick={() => input.current?.click()} disabled={busy}>
-              {busy ? 'Subiendo…' : value ? 'Cambiar foto' : 'Subir foto'}
-            </button>
-            {value ? <button type="button" className="chip-btn" onClick={() => onChange('')}>Quitar</button> : null}
-          </div>
-          <input className="input text-xs" value={value} onChange={(e) => onChange(e.target.value)} placeholder="…o pega un enlace https://" inputMode="url" />
+    <div role="group" aria-label={que === 'foto' ? 'Foto (opcional)' : 'Logo (opcional)'}>
+      <p className="rotulo" aria-hidden="true">{que === 'foto' ? 'Foto' : 'Logo'} <small>(opcional)</small></p>
+      <div className={`foto ${vista ? '' : 'sola'}`}>
+        {vista}
+        <div>
+          <label className="boton quieto">
+            {que === 'logo' ? <FotoIcon /> : null}
+            {busy ? 'Subiendo…' : `${value ? 'Cambiar' : 'Subir'} ${que}`}
+            <input ref={input} className="solo-lector" type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
+          </label>
+          {value ? <button type="button" className="rojo" onClick={() => onChange('')}>Quitar</button> : null}
         </div>
+        <input className="input" value={value} onChange={(e) => onChange(e.target.value)} placeholder="…o pega un enlace https://" inputMode="url" autoComplete="off" aria-label={`Enlace ${que === 'foto' ? 'de la foto' : 'del logo'}`} />
       </div>
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
+@import "./papel.css";
 /* La carta sube sobre la portada y sigue con sus colores: loza de peltre, azulejo y botones del color de
    acento. Las variables (--fondo, --acento…) son del negocio y vienen de portada/colores.ts. */
-.menu { --papel: #fffaf0; --tinta: #211a15; --suave: #6b5f56; --linea: #ebe0cf; --rebote: cubic-bezier(.3, 1.5, .5, 1); color: var(--tinta); background: var(--papel); }
+.menu { color: var(--tinta); background: var(--papel); }
 .menu :is(button, a, label) { touch-action: manipulation; }
 .menu button { cursor: pointer; }
 .menu :is(.carta, .cart-bar, .sheet) :is(h2, h3) { font-family: var(--letra), var(--font-display); font-weight: var(--peso); letter-spacing: -.015em; text-wrap: balance; }

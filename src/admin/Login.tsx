@@ -1,19 +1,22 @@
-import { useState } from 'react'
-import { GlassButton } from '@/components/liquid-glass'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { useRef, useState } from 'react'
 import { errorText, supabase } from './client'
+import { Puerta, type PuertaHandle } from './Marco'
 
-export function Login({ adminClaimed }: { adminClaimed: boolean }) {
+export function Login({ adminClaimed, nombre }: { adminClaimed: boolean; nombre: string }) {
+  const puerta = useRef<PuertaHandle>(null)
   const [mode, setMode] = useState<'entrar' | 'crear'>('entrar')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [info, setInfo] = useState('')
+  const [fallo, setFallo] = useState('')
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (busy) return
     setBusy(true)
     setInfo('')
+    setFallo('')
     try {
       if (mode === 'entrar') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -23,38 +26,40 @@ export function Login({ adminClaimed }: { adminClaimed: boolean }) {
         if (error) throw error
         if (!data.session) setInfo('Te enviamos un correo para confirmar la cuenta. Ábrelo y luego vuelve aquí a iniciar sesión.')
       }
+      puerta.current?.hacer('feliz')
     } catch (err) {
-      toast.error('No se pudo continuar', { description: errorText(err) })
+      setFallo(`No se pudo continuar: ${errorText(err)}`)
+      puerta.current?.hacer('niega')
     } finally {
       setBusy(false)
     }
   }
+  const cambiar = () => {
+    setMode(mode === 'entrar' ? 'crear' : 'entrar')
+    setFallo('')
+    setInfo('')
+  }
 
   return (
-    <form onSubmit={submit} className="glass-panel fade-up mx-auto mt-10 max-w-sm space-y-4 p-7">
-      <div className="text-center">
-        <h2 className="text-xl font-semibold">{mode === 'entrar' ? 'Inicia sesión' : 'Crea la cuenta del dueño'}</h2>
-        <p className="mt-1 text-sm opacity-70">
-          {mode === 'entrar' ? 'Para editar el menú del día.' : 'La primera cuenta que se cree podrá reclamar la administración.'}
-        </p>
-      </div>
-      <label className="field">
-        <span className="field-label">Correo</span>
-        <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <label className="field">
-        <span className="field-label">Contraseña</span>
-        <input className="input" type="password" required minLength={8} autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
-      </label>
-      {info ? <p className="rounded-2xl bg-emerald-100/80 px-4 py-3 text-sm text-emerald-900">{info}</p> : null}
-      <GlassButton type="submit" material="tinted" className="w-full bg-[#c2410c] text-white" disabled={busy}>
-        {busy ? 'Un momento…' : mode === 'entrar' ? 'Entrar' : 'Crear cuenta'}
-      </GlassButton>
-      {!adminClaimed ? (
-        <button type="button" className="mx-auto block text-sm underline-offset-4 opacity-75 hover:underline" onClick={() => setMode(mode === 'entrar' ? 'crear' : 'entrar')}>
-          {mode === 'entrar' ? '¿Primera vez? Crea la cuenta del dueño' : 'Ya tengo cuenta'}
-        </button>
-      ) : null}
-    </form>
+    <Puerta ref={puerta} nombre={nombre}>
+      <form onSubmit={submit} className="entrada">
+        <h2>{mode === 'entrar' ? 'Inicia sesión' : 'Crea la cuenta del dueño'}</h2>
+        <p>{mode === 'entrar' ? 'Para editar el menú del día.' : 'La primera cuenta que se cree podrá reclamar la administración.'}</p>
+        <label className="campo">
+          <span>Correo</span>
+          <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="campo">
+          <span>Contraseña</span>
+          <input className="input" type="password" required minLength={8} autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {info ? <p className="recado" role="status">{info}</p> : null}
+        {fallo ? <p className="nota mal" role="alert">{fallo}</p> : null}
+        <button className="boton" aria-disabled={busy}>{busy ? 'Un momento…' : mode === 'entrar' ? 'Entrar' : 'Crear cuenta'}</button>
+        {!adminClaimed ? (
+          <button type="button" className="enlace" onClick={cambiar}>{mode === 'entrar' ? '¿Primera vez? Crea la cuenta del dueño' : 'Ya tengo cuenta'}</button>
+        ) : null}
+      </form>
+    </Puerta>
   )
 }

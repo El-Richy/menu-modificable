@@ -1,0 +1,2 @@
+/* El papel y la tinta de la carta: los usan el menú y el panel de administración. */
+.menu, .panel { --papel: #fffaf0; --tinta: #211a15; --suave: #6b5f56; --linea: #ebe0cf; --rebote: cubic-bezier(.3, 1.5, .5, 1); }

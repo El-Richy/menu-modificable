@@ -17,7 +17,7 @@ Menú digital para un restaurante cuya carta **cambia todos los días**. El due�
 1. Abre `/admin/` en el celular (queda la sesión guardada).
 2. En **Hoy**, desliza «Desliza para empezar un nuevo día»: todo queda apagado.
 3. Prende con los interruptores lo que hay hoy.
-4. ¿Algo nuevo? Usa **Especial rápido**: nombre + precio, y aparece de una vez como «Especial del día».
+4. ¿Algo nuevo? Toca **Especial** en la barra de abajo: nombre + precio, y aparece de una vez como «Especial del día».
 
 El QR apunta siempre a la misma dirección, así que se imprime una sola vez.
 
@@ -30,6 +30,12 @@ El nombre, el lema, el logo, el horario y el aviso salen de *Ajustes*. Lo de dis
 ## La carta
 
 La hoja del menú sube sobre la portada y usa su mismo color, letra y azulejo (`src/portada/colores.ts` los toma de `config.ts`; los estilos están en `src/menu/carta.css`). Cada categoría abre con un **plato grande** en una tarjeta de azulejo: el especial del día con imagen; si no hay, el primero dibujado y, si no, el primero con foto. El resto va en filas, servido en plato. Los dibujos entran rodando al bajar (solo CSS; donde el navegador no lo soporta, salen quietos). Con algo en el pedido, el personaje se asoma sobre la barra y comenta.
+
+## El panel
+
+Usa el estilo del menú: los colores, la letra y el azulejo salen de `src/portada/config.ts`, y el papel y la tinta de `src/menu/papel.css`, que comparten los dos. La barra de abajo dice cómo va cada pestaña y ofrece lo siguiente; el personaje se asoma ahí para avisar (también los errores) y cuida la puerta en las pantallas de entrada. Los estilos están en `src/admin/admin.css`.
+
+El panel anterior, de vidrio líquido, está completo en el commit `e11b10a`. Sus componentes siguen en `src/components/liquid-glass/` (y su fondo en `src/ui/Backdrop.tsx`), aunque hoy ninguna página los carga, para poder retomar ese estilo.
 
 ## Primera configuración (una sola vez)
 
@@ -45,7 +51,7 @@ La hoja del menú sube sobre la portada y usa su mismo color, letra y azulejo (`
 
 - [Vite](https://vite.dev) + React 19 + TypeScript + Tailwind CSS v4.
 - [Supabase](https://supabase.com): base de datos Postgres con RLS, autenticación, Realtime y Storage (bucket `menu-images` para fotos y logo).
-- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT) para el vidrio líquido: solo en el panel de administración. `GlassCard` (QR), `GlassButton` (acciones), `GlassTabs` (pestañas del panel), `Switch` (disponibilidad), `Checkbox`, `GlassSlideToConfirm` («nuevo día»), `GlassDialog` (confirmaciones) y `GlassToaster` (avisos). Instalado con su comando oficial; ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Los paneles grandes usan vidrio en CSS (`backdrop-filter`), como recomienda el kit. El menú público no lo carga: redibujaba las tarjetas en cada cuadro del desplazamiento.
+- [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT): guardado para retomarlo después; ver «El panel» y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Portada en `src/portada/`: SVG y CSS, sin librerías. Se anima solo mientras está en pantalla y se queda quieta si no pasa nada.
 - Animaciones: platos que entran rodando, el plato que salta de su foto al pedido al agregarlo, total animado y hoja del pedido deslizante. Todo respeta `prefers-reduced-motion`.
 - `qrcode` para generar el QR en el navegador.
@@ -64,7 +70,7 @@ Migraciones en [`supabase/migrations/`](supabase/migrations/):
 ```bash
 npm install
 npm run dev        # http://localhost:5173/menu-modificable/
-npm test           # pruebas del carrito, el mensaje de WhatsApp y los platos de la portada
+npm test           # pruebas del carrito, el mensaje de WhatsApp, los platos de la portada y el panel
 npm run build
 ```
 
@@ -94,4 +100,4 @@ Sobre la llave de Supabase: la de `src/lib/supabase.ts` es la **publishable**, p
 
 ## Pendiente (menor)
 
-Solo hay pruebas del carrito, no del panel de admin; y el paquete compartido `icons` pesa 444 kB (127 kB comprimido).
+Nada por ahora.
